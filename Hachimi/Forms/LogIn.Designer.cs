@@ -178,7 +178,7 @@
             ClientSize = new Size(1277, 797);
             Controls.Add(panel1);
             Name = "LogIn";
-            Text = "Form1";
+            Text = "Hachimi";
             Load += LogIn_Load;
             panel1.ResumeLayout(false);
             panel1.PerformLayout();
