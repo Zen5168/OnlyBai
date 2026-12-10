@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Hachimi.User_controls;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -14,7 +15,7 @@ namespace Hachimi.Forms
         public Home()
         {
             InitializeComponent();
-            InitTabs();
+        
 
             //Round the corners of controls
             RoundControl(text, 16);
@@ -31,6 +32,11 @@ namespace Hachimi.Forms
             panelSearch.Click += (s, e) => text.Focus();
             panelSearch.Resize += (s, e) => CenterSearchText();
 
+            Load += (s, e) =>
+            {
+                AddSection("Title", 4);
+                AddSection("Title", 4);
+            };
 
 
             //Align the top bar elements
@@ -38,7 +44,7 @@ namespace Hachimi.Forms
             {
                 CenterSearch();
                 AlignTopBar();
-                SelectTab(labelTab1);
+              
             };
 
             panelTop.Resize += (s, e) =>
@@ -46,7 +52,7 @@ namespace Hachimi.Forms
                 CenterSearch();
                 AlignTopBar();
             };
-            panelTab.Resize += (s, e) => SelectTab(selectedTab);
+            
 
 
         }
@@ -89,23 +95,41 @@ namespace Hachimi.Forms
         private Label[] tabs;
         private Label selectedTab;
 
-        private void InitTabs()
+       
+        // Adds a section with a title and a specified number of MediaCard controls
+        private void AddSection(string title, int cardCount)
         {
-            tabs = new[] { labelTab2, labelTab3, labelTab4, labelTab5 };
-            foreach (var t in tabs)
-                t.Click += (s, e) => SelectTab((Label)s);
-        }
+            var lbl = new Label
+            {
+                Text = title,
+                ForeColor = Color.White,
+                Font = new Font("Segoe UI", 16),
+                AutoSize = true,
+                Margin = new Padding(0, 20, 0, 10)
+            };
 
-        private void SelectTab(Label tab)
-        {
-            if (tab == null) return;
-            selectedTab = tab;
+            var row = new FlowLayoutPanel
+            {
+                FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = false,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Margin = new Padding(0, 0, 0, 10),
+                BackColor = flowSections.BackColor
+            };
 
-            var pos = panelTab.PointToClient(tab.Parent.PointToScreen(tab.Location));
-            panelUnderline.Width = Math.Min(130, tab.Width - 10);
-            panelUnderline.Left = pos.X + 10;
-            panelUnderline.Top = panelTab.Height - panelUnderline.Height - 5;
-            panelUnderline.BringToFront();
+
+
+            for (int i = 0; i < cardCount; i++)
+            {
+                var card = new MediaCard();
+                card.SetData(null, $"Title {i + 1}");
+                card.CardClicked += (s, e) => MessageBox.Show("Card clicked");
+                row.Controls.Add(card);
+            }
+
+            flowSections.Controls.Add(lbl);
+            flowSections.Controls.Add(row);
         }
 
         private void Home_Load(object sender, EventArgs e)
@@ -225,6 +249,11 @@ namespace Hachimi.Forms
         }
 
         private void labelTab5_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void mediaCard1_Load(object sender, EventArgs e)
         {
 
         }

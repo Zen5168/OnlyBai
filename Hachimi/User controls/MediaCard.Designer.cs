@@ -28,53 +28,54 @@
         /// </summary>
         private void InitializeComponent()
         {
-            label1 = new Label();
-            pictureBox1 = new PictureBox();
-            ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
+            labelTitle = new Label();
+            picCover = new PictureBox();
+            ((System.ComponentModel.ISupportInitialize)picCover).BeginInit();
             SuspendLayout();
             // 
-            // label1
+            // labelTitle
             // 
-            label1.AutoEllipsis = true;
-            label1.Dock = DockStyle.Bottom;
-            label1.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            label1.ForeColor = Color.White;
-            label1.Location = new Point(0, 445);
-            label1.Margin = new Padding(8, 0, 8, 0);
-            label1.Name = "label1";
-            label1.Size = new Size(375, 80);
-            label1.TabIndex = 0;
-            label1.Text = "label1";
-            label1.TextAlign = ContentAlignment.TopCenter;
-            label1.Click += this.label1_Click;
+            labelTitle.AutoEllipsis = true;
+            labelTitle.Dock = DockStyle.Bottom;
+            labelTitle.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            labelTitle.ForeColor = Color.White;
+            labelTitle.Location = new Point(0, 440);
+            labelTitle.Margin = new Padding(8, 0, 8, 0);
+            labelTitle.Name = "labelTitle";
+            labelTitle.Size = new Size(350, 40);
+            labelTitle.TabIndex = 0;
+            labelTitle.Text = "labelTitle";
+            labelTitle.TextAlign = ContentAlignment.BottomCenter;
+            labelTitle.Click += labelTitle_Click;
             // 
-            // pictureBox1
+            // picCover
             // 
-            pictureBox1.BackColor = Color.FromArgb(18, 35, 63);
-            pictureBox1.Location = new Point(10, 16);
-            pictureBox1.Name = "pictureBox1";
-            pictureBox1.Size = new Size(350, 410);
-            pictureBox1.TabIndex = 1;
-            pictureBox1.TabStop = false;
+            picCover.BackColor = Color.FromArgb(18, 35, 63);
+            picCover.Dock = DockStyle.Fill;
+            picCover.Location = new Point(0, 0);
+            picCover.Name = "picCover";
+            picCover.Size = new Size(350, 440);
+            picCover.TabIndex = 1;
+            picCover.TabStop = false;
             // 
             // MediaCard
             // 
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(11, 23, 48);
-            Controls.Add(pictureBox1);
-            Controls.Add(label1);
+            Controls.Add(picCover);
+            Controls.Add(labelTitle);
             Cursor = Cursors.Hand;
             Margin = new Padding(0, 0, 20, 0);
             Name = "MediaCard";
-            Size = new Size(375, 525);
-            ((System.ComponentModel.ISupportInitialize)pictureBox1).EndInit();
+            Size = new Size(350, 480);
+            ((System.ComponentModel.ISupportInitialize)picCover).EndInit();
             ResumeLayout(false);
         }
 
         #endregion
 
-        private Label label1;
-        private PictureBox pictureBox1;
+        private Label labelTitle;
+        private PictureBox picCover;
     }
 }

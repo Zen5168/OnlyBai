@@ -54,6 +54,7 @@
             labelTab5 = new Label();
             panelUnderline = new Panel();
             panelCardArea = new Panel();
+            flowSections = new FlowLayoutPanel();
             panelSearch.SuspendLayout();
             panelSidebar.SuspendLayout();
             flowSideBar.SuspendLayout();
@@ -62,6 +63,7 @@
             ((System.ComponentModel.ISupportInitialize)picLogo).BeginInit();
             panelTab.SuspendLayout();
             tableLayoutPanel3.SuspendLayout();
+            panelCardArea.SuspendLayout();
             SuspendLayout();
             // 
             // panelContent
@@ -71,7 +73,7 @@
             panelContent.Dock = DockStyle.Top;
             panelContent.Location = new Point(0, 0);
             panelContent.Name = "panelContent";
-            panelContent.Size = new Size(1852, 10);
+            panelContent.Size = new Size(1924, 10);
             panelContent.TabIndex = 0;
             panelContent.Paint += panelContent_Paint;
             // 
@@ -124,7 +126,7 @@
             panelSidebar.Controls.Add(flowSideBar);
             panelSidebar.Location = new Point(0, 215);
             panelSidebar.Name = "panelSidebar";
-            panelSidebar.Size = new Size(285, 670);
+            panelSidebar.Size = new Size(320, 798);
             panelSidebar.TabIndex = 1;
             panelSidebar.Paint += panel1_Paint;
             // 
@@ -138,7 +140,7 @@
             flowSideBar.Margin = new Padding(0);
             flowSideBar.Name = "flowSideBar";
             flowSideBar.Padding = new Padding(16, 24, 24, 16);
-            flowSideBar.Size = new Size(143, 579);
+            flowSideBar.Size = new Size(143, 618);
             flowSideBar.TabIndex = 1;
             flowSideBar.WrapContents = false;
             flowSideBar.Paint += flowSideBar_Paint;
@@ -163,7 +165,7 @@
             tableLayoutPanel1.RowStyles.Add(new RowStyle());
             tableLayoutPanel1.RowStyles.Add(new RowStyle());
             tableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
-            tableLayoutPanel1.Size = new Size(106, 547);
+            tableLayoutPanel1.Size = new Size(106, 612);
             tableLayoutPanel1.TabIndex = 2;
             tableLayoutPanel1.Paint += tableLayoutPanel1_Paint;
             // 
@@ -177,7 +179,7 @@
             btnCollections.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnCollections.ForeColor = SystemColors.Control;
             btnCollections.Image = (Image)resources.GetObject("btnCollections.Image");
-            btnCollections.Location = new Point(0, 442);
+            btnCollections.Location = new Point(0, 474);
             btnCollections.Margin = new Padding(0, 0, 0, 48);
             btnCollections.Name = "btnCollections";
             btnCollections.Padding = new Padding(16, 32, 16, 32);
@@ -195,7 +197,7 @@
             btnBookmarks.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnBookmarks.ForeColor = SystemColors.Control;
             btnBookmarks.Image = (Image)resources.GetObject("btnBookmarks.Image");
-            btnBookmarks.Location = new Point(0, 330);
+            btnBookmarks.Location = new Point(0, 362);
             btnBookmarks.Margin = new Padding(0, 0, 0, 48);
             btnBookmarks.Name = "btnBookmarks";
             btnBookmarks.Padding = new Padding(16, 32, 16, 32);
@@ -214,7 +216,7 @@
             btnFavorite.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnFavorite.ForeColor = SystemColors.Control;
             btnFavorite.Image = (Image)resources.GetObject("btnFavorite.Image");
-            btnFavorite.Location = new Point(0, 218);
+            btnFavorite.Location = new Point(0, 250);
             btnFavorite.Margin = new Padding(0, 0, 0, 48);
             btnFavorite.Name = "btnFavorite";
             btnFavorite.Padding = new Padding(16, 32, 16, 32);
@@ -233,7 +235,7 @@
             btnHome.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnHome.ForeColor = SystemColors.Control;
             btnHome.Image = (Image)resources.GetObject("btnHome.Image");
-            btnHome.Location = new Point(0, -6);
+            btnHome.Location = new Point(0, 26);
             btnHome.Margin = new Padding(0, 0, 0, 48);
             btnHome.Name = "btnHome";
             btnHome.Padding = new Padding(16, 32, 16, 32);
@@ -253,7 +255,7 @@
             btnAdd.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnAdd.ForeColor = SystemColors.Control;
             btnAdd.Image = (Image)resources.GetObject("btnAdd.Image");
-            btnAdd.Location = new Point(0, 106);
+            btnAdd.Location = new Point(0, 138);
             btnAdd.Margin = new Padding(0, 0, 0, 48);
             btnAdd.Name = "btnAdd";
             btnAdd.Padding = new Padding(16, 32, 16, 32);
@@ -273,7 +275,7 @@
             panelTop.Location = new Point(0, 10);
             panelTop.Name = "panelTop";
             panelTop.Padding = new Padding(15, 12, 15, 12);
-            panelTop.Size = new Size(1852, 181);
+            panelTop.Size = new Size(1924, 181);
             panelTop.TabIndex = 2;
             panelTop.Paint += panelTop_Paint_2;
             // 
@@ -425,17 +427,31 @@
             // panelCardArea
             // 
             panelCardArea.AutoScroll = true;
+            panelCardArea.Controls.Add(flowSections);
             panelCardArea.Location = new Point(326, 337);
             panelCardArea.Name = "panelCardArea";
-            panelCardArea.Size = new Size(1464, 558);
+            panelCardArea.Padding = new Padding(0, 0, 0, 30);
+            panelCardArea.Size = new Size(1598, 676);
             panelCardArea.TabIndex = 5;
+            // 
+            // flowSections
+            // 
+            flowSections.AutoScroll = true;
+            flowSections.AutoSize = true;
+            flowSections.FlowDirection = FlowDirection.TopDown;
+            flowSections.Location = new Point(3, 17);
+            flowSections.Name = "flowSections";
+            flowSections.Padding = new Padding(12, 12, 12, 64);
+            flowSections.Size = new Size(1566, 615);
+            flowSections.TabIndex = 0;
+            flowSections.WrapContents = false;
             // 
             // Home
             // 
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(11, 23, 48);
-            ClientSize = new Size(1852, 922);
+            ClientSize = new Size(1924, 1050);
             Controls.Add(panelCardArea);
             Controls.Add(panelTab);
             Controls.Add(panelSidebar);
@@ -443,7 +459,7 @@
             Controls.Add(panelContent);
             Name = "Home";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "v";
+            Text = "Hachimi";
             Load += Home_Load;
             panelSearch.ResumeLayout(false);
             panelSearch.PerformLayout();
@@ -454,6 +470,8 @@
             ((System.ComponentModel.ISupportInitialize)picLogo).EndInit();
             panelTab.ResumeLayout(false);
             tableLayoutPanel3.ResumeLayout(false);
+            panelCardArea.ResumeLayout(false);
+            panelCardArea.PerformLayout();
             ResumeLayout(false);
         }
 
@@ -484,5 +502,6 @@
         private TextBox text;
         private Label labelTab4;
         private Panel panelCardArea;
+        private FlowLayoutPanel flowSections;
     }
 }
