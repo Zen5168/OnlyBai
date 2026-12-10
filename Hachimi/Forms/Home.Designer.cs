@@ -321,7 +321,7 @@
             // 
             panelTab.Controls.Add(tableLayoutPanel3);
             panelTab.Controls.Add(panelUnderline);
-            panelTab.Location = new Point(328, 206);
+            panelTab.Location = new Point(329, 215);
             panelTab.Name = "panelTab";
             panelTab.Size = new Size(1394, 103);
             panelTab.TabIndex = 3;
@@ -428,10 +428,10 @@
             // 
             panelCardArea.AutoScroll = true;
             panelCardArea.Controls.Add(flowSections);
-            panelCardArea.Location = new Point(326, 337);
+            panelCardArea.Location = new Point(326, 322);
             panelCardArea.Name = "panelCardArea";
             panelCardArea.Padding = new Padding(0, 0, 0, 30);
-            panelCardArea.Size = new Size(1598, 676);
+            panelCardArea.Size = new Size(1598, 691);
             panelCardArea.TabIndex = 5;
             // 
             // flowSections
@@ -442,7 +442,7 @@
             flowSections.Location = new Point(3, 17);
             flowSections.Name = "flowSections";
             flowSections.Padding = new Padding(12, 12, 12, 64);
-            flowSections.Size = new Size(1566, 615);
+            flowSections.Size = new Size(1794, 1357);
             flowSections.TabIndex = 0;
             flowSections.WrapContents = false;
             // 
