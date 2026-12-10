@@ -14,9 +14,10 @@ namespace Hachimi.Forms
         public Home()
         {
             InitializeComponent();
+            InitTabs();
 
             //Round the corners of controls
-            RoundControl(txtSearch, 16);
+            RoundControl(text, 16);
             RoundControl(flowSideBar, 24);
             RoundControl(btnAdd, 32);
             RoundControl(btnProfile, 32);
@@ -27,21 +28,25 @@ namespace Hachimi.Forms
             RoundControl(panelSearch, 16);
 
             //Center the search text box within the panel
-            panelSearch.Click += (s, e) => txtSearch.Focus();
+            panelSearch.Click += (s, e) => text.Focus();
             panelSearch.Resize += (s, e) => CenterSearchText();
+
+
 
             //Align the top bar elements
             Load += (s, e) =>
             {
                 CenterSearch();
                 AlignTopBar();
+                SelectTab(labelTab1);
             };
 
-            pnlTop.Resize += (s, e) =>
+            panelTop.Resize += (s, e) =>
             {
                 CenterSearch();
                 AlignTopBar();
             };
+            panelTab.Resize += (s, e) => SelectTab(selectedTab);
 
 
         }
@@ -62,9 +67,9 @@ namespace Hachimi.Forms
         //Centers the search text box within the panel
         private void CenterSearchText()
         {
-            txtSearch.Left = 15;
-            txtSearch.Width = panelSearch.Width - 30;
-            txtSearch.Top = (panelSearch.Height - txtSearch.Height) / 2;
+            text.Left = 15;
+            text.Width = panelSearch.Width - 30;
+            text.Top = (panelSearch.Height - text.Height) / 2;
         }
         //Aligns the top bar elements vertically
         private void AlignTopBar()
@@ -73,6 +78,34 @@ namespace Hachimi.Forms
             picLogo.Top = mid - picLogo.Height / 2;
             labelAppName.Top = mid - labelAppName.Height / 2;
             panelSearch.Top = mid - panelSearch.Height / 2;
+            btnProfile.Top = mid - btnProfile.Height / 2;
+        }
+        //Centers the search panel within the top bar
+        private void CenterSearch()
+        {
+            panelSearch.Left = (panelTop.Width - panelSearch.Width) / 2;
+            panelSearch.Top = (panelTop.Height - panelSearch.Height) / 2;
+        }
+        private Label[] tabs;
+        private Label selectedTab;
+
+        private void InitTabs()
+        {
+            tabs = new[] { labelTab2, labelTab3, labelTab4, labelTab5 };
+            foreach (var t in tabs)
+                t.Click += (s, e) => SelectTab((Label)s);
+        }
+
+        private void SelectTab(Label tab)
+        {
+            if (tab == null) return;
+            selectedTab = tab;
+
+            var pos = panelTab.PointToClient(tab.Parent.PointToScreen(tab.Location));
+            panelUnderline.Width = Math.Min(130, tab.Width - 10);
+            panelUnderline.Left = pos.X + 10;
+            panelUnderline.Top = panelTab.Height - panelUnderline.Height - 5;
+            panelUnderline.BringToFront();
         }
 
         private void Home_Load(object sender, EventArgs e)
@@ -141,23 +174,12 @@ namespace Hachimi.Forms
         }
 
 
-
-        private void label1_Click(object sender, EventArgs e)
-        {
-
-        }
-
         private void picLogo_Click(object sender, EventArgs e)
         {
 
         }
 
         private void panelTop_Paint_2(object sender, PaintEventArgs e)
-        {
-
-        }
-
-        private void aloneTextBox1_TextChanged(object sender, EventArgs e)
         {
 
         }
@@ -173,6 +195,36 @@ namespace Hachimi.Forms
         }
 
         private void btnSearch_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void tableLayoutPanel2_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void panel1_Paint_1(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void labelTab3_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void tableLayoutPanel3_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void labelTab2_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void labelTab5_Click(object sender, EventArgs e)
         {
 
         }
