@@ -12,6 +12,7 @@
   <ItemGroup>
     <None Remove="Assets\Icons\account.png" />
     <None Remove="Assets\Icons\add.png" />
+    <None Remove="Assets\Icons\bookmark.png" />
     <None Remove="Assets\Icons\bookmarks.png" />
     <None Remove="Assets\Icons\close.png" />
     <None Remove="Assets\Icons\collections.png" />
@@ -26,6 +27,9 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>
     <EmbeddedResource Include="Assets\Icons\add.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Assets\Icons\bookmark.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>
     <EmbeddedResource Include="Assets\Icons\bookmarks.png">
