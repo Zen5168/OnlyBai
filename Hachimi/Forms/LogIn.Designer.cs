@@ -56,10 +56,11 @@
             panel1.Controls.Add(label1);
             panel1.Controls.Add(pictureBox1);
             panel1.EdgeColor = Color.FromArgb(20, 38, 64);
-            panel1.Location = new Point(378, 48);
+            panel1.Location = new Point(265, 29);
+            panel1.Margin = new Padding(2, 2, 2, 2);
             panel1.Name = "panel1";
-            panel1.Padding = new Padding(5);
-            panel1.Size = new Size(520, 700);
+            panel1.Padding = new Padding(4, 3, 4, 3);
+            panel1.Size = new Size(364, 420);
             panel1.SmoothingType = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
             panel1.TabIndex = 1;
             panel1.Text = "ff";
@@ -72,13 +73,15 @@
             linkSwitchMode.ForeColor = Color.FromArgb(148, 163, 184);
             linkSwitchMode.LinkBehavior = LinkBehavior.HoverUnderline;
             linkSwitchMode.LinkColor = Color.FromArgb(59, 130, 246);
-            linkSwitchMode.Location = new Point(87, 550);
+            linkSwitchMode.Location = new Point(61, 330);
+            linkSwitchMode.Margin = new Padding(2, 0, 2, 0);
             linkSwitchMode.Name = "linkSwitchMode";
-            linkSwitchMode.Size = new Size(338, 30);
+            linkSwitchMode.Size = new Size(237, 18);
             linkSwitchMode.TabIndex = 9;
             linkSwitchMode.TabStop = true;
             linkSwitchMode.Text = "Don't have an account? Sign up";
             linkSwitchMode.TextAlign = ContentAlignment.MiddleCenter;
+            linkSwitchMode.LinkClicked += linkSwitchMode_LinkClicked;
             // 
             // button1
             // 
@@ -88,9 +91,10 @@
             button1.FlatStyle = FlatStyle.Flat;
             button1.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
             button1.ForeColor = SystemColors.Control;
-            button1.Location = new Point(65, 482);
+            button1.Location = new Point(46, 289);
+            button1.Margin = new Padding(2, 2, 2, 2);
             button1.Name = "button1";
-            button1.Size = new Size(390, 56);
+            button1.Size = new Size(273, 34);
             button1.TabIndex = 6;
             button1.Text = "Log In";
             button1.UseVisualStyleBackColor = false;
@@ -99,9 +103,10 @@
             // 
             panel3.BackColor = Color.FromArgb(37, 99, 235);
             panel3.BackgroundImageLayout = ImageLayout.None;
-            panel3.Location = new Point(65, 407);
+            panel3.Location = new Point(46, 244);
+            panel3.Margin = new Padding(2, 2, 2, 2);
             panel3.Name = "panel3";
-            panel3.Size = new Size(390, 2);
+            panel3.Size = new Size(273, 1);
             panel3.TabIndex = 5;
             panel3.Paint += panel3_Paint;
             // 
@@ -112,10 +117,11 @@
             txtPassword.ContextMenuStrip = contextMenuStrip1;
             txtPassword.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
             txtPassword.ForeColor = SystemColors.Window;
-            txtPassword.Location = new Point(73, 365);
+            txtPassword.Location = new Point(51, 219);
+            txtPassword.Margin = new Padding(2, 2, 2, 2);
             txtPassword.Name = "txtPassword";
             txtPassword.PlaceholderText = "Password";
-            txtPassword.Size = new Size(374, 32);
+            txtPassword.Size = new Size(262, 22);
             txtPassword.TabIndex = 4;
             // 
             // contextMenuStrip1
@@ -128,9 +134,10 @@
             // 
             lineUsername.BackColor = Color.FromArgb(37, 99, 235);
             lineUsername.BackgroundImageLayout = ImageLayout.None;
-            lineUsername.Location = new Point(65, 315);
+            lineUsername.Location = new Point(46, 189);
+            lineUsername.Margin = new Padding(2, 2, 2, 2);
             lineUsername.Name = "lineUsername";
-            lineUsername.Size = new Size(390, 2);
+            lineUsername.Size = new Size(273, 1);
             lineUsername.TabIndex = 3;
             lineUsername.Paint += lineUsername_Paint;
             // 
@@ -141,10 +148,11 @@
             txtUsername.ContextMenuStrip = contextMenuStrip1;
             txtUsername.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
             txtUsername.ForeColor = SystemColors.Window;
-            txtUsername.Location = new Point(73, 273);
+            txtUsername.Location = new Point(51, 164);
+            txtUsername.Margin = new Padding(2, 2, 2, 2);
             txtUsername.Name = "txtUsername";
             txtUsername.PlaceholderText = "Username";
-            txtUsername.Size = new Size(374, 32);
+            txtUsername.Size = new Size(262, 22);
             txtUsername.TabIndex = 2;
             txtUsername.TextChanged += txtUsername_TextChanged;
             // 
@@ -152,9 +160,10 @@
             // 
             label1.Font = new Font("Segoe UI", 18F, FontStyle.Bold, GraphicsUnit.Point, 0);
             label1.ForeColor = SystemColors.ButtonHighlight;
-            label1.Location = new Point(65, 188);
+            label1.Location = new Point(46, 113);
+            label1.Margin = new Padding(2, 0, 2, 0);
             label1.Name = "label1";
-            label1.Size = new Size(390, 58);
+            label1.Size = new Size(273, 35);
             label1.TabIndex = 1;
             label1.Text = "Log in to Hachimi";
             label1.TextAlign = ContentAlignment.MiddleCenter;
@@ -163,20 +172,22 @@
             // pictureBox1
             // 
             pictureBox1.Image = (Image)resources.GetObject("pictureBox1.Image");
-            pictureBox1.Location = new Point(212, 82);
+            pictureBox1.Location = new Point(148, 49);
+            pictureBox1.Margin = new Padding(2, 2, 2, 2);
             pictureBox1.Name = "pictureBox1";
-            pictureBox1.Size = new Size(96, 96);
+            pictureBox1.Size = new Size(67, 58);
             pictureBox1.SizeMode = PictureBoxSizeMode.Zoom;
             pictureBox1.TabIndex = 0;
             pictureBox1.TabStop = false;
             // 
             // LogIn
             // 
-            AutoScaleDimensions = new SizeF(10F, 25F);
+            AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(11, 23, 48);
-            ClientSize = new Size(1277, 797);
+            ClientSize = new Size(894, 478);
             Controls.Add(panel1);
+            Margin = new Padding(2, 2, 2, 2);
             Name = "LogIn";
             Text = "Hachimi";
             Load += LogIn_Load;
