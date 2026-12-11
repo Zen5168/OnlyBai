@@ -28,7 +28,7 @@ namespace Hachimi.Forms
             this.MinimizeBox = true;
             this.MaximizeBox = true;
 
-            RoundControl(button1, 8);
+            RoundControl(buttonSignUp, 8);
             CenterInnerControls(16);
             CenterCard();
             RoundControl(panel1, 8);

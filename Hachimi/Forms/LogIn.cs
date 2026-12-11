@@ -27,7 +27,7 @@ namespace Hachimi.Forms
             this.MinimizeBox = true;
             this.MaximizeBox = true;
 
-            RoundControl(button1, 8);
+            RoundControl(buttonLogIn, 8);
             CenterInnerControls(16);
             CenterCard();
             RoundControl(panel1, 8);
@@ -100,7 +100,7 @@ namespace Hachimi.Forms
             txtUsername.Left = (panel1.Width - txtUsername.Width) / 2;
             txtPassword.Left = (panel1.Width - txtPassword.Width) / 2;
             lineUsername.Left = (panel1.Width - lineUsername.Width) / 2;
-            button1.Left = (panel1.Width - button1.Width) / 2;
+            buttonLogIn.Left = (panel1.Width - buttonLogIn.Width) / 2;
             linkSwitchMode.Left = (panel1.Width - linkSwitchMode.Width) / 2;
         }
 
@@ -157,6 +157,11 @@ namespace Hachimi.Forms
 
         private void txtUsername_TextChanged(object sender, EventArgs e)
         {
+        }
+
+        private void buttonLogIn_Click(object sender, EventArgs e)
+        {
+
         }
     }
 }
