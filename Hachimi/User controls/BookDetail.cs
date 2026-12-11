@@ -46,5 +46,25 @@ namespace Hachimi.User_controls
         {
 
         }
+
+        private void labelDescription_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void tableLayoutPanel1_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void labelGenre2_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void labelGenre1_Click(object sender, EventArgs e)
+        {
+
+        }
     }
 }

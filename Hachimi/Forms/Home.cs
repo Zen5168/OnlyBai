@@ -278,5 +278,40 @@ namespace Hachimi.Forms
         {
 
         }
+
+        private void labelAppName_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void panelUnderline_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void labelTab1_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnCollections_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void labelTab2_Click_1(object sender, EventArgs e)
+        {
+
+        }
+
+        private void panelUnderline_Paint_1(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void btnCollections_Click_1(object sender, EventArgs e)
+        {
+
+        }
     }
 }
