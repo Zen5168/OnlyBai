@@ -35,7 +35,7 @@
             lineConfirm = new Panel();
             textConfirmPassword = new TextBox();
             contextMenuStrip1 = new ContextMenuStrip(components);
-            button1 = new Button();
+            buttonSignUp = new Button();
             panel3 = new Panel();
             txtPassword = new TextBox();
             lineUsername = new Panel();
@@ -52,7 +52,7 @@
             panel1.Controls.Add(linkSwitchMode);
             panel1.Controls.Add(lineConfirm);
             panel1.Controls.Add(textConfirmPassword);
-            panel1.Controls.Add(button1);
+            panel1.Controls.Add(buttonSignUp);
             panel1.Controls.Add(panel3);
             panel1.Controls.Add(txtPassword);
             panel1.Controls.Add(lineUsername);
@@ -76,7 +76,7 @@
             linkSwitchMode.ForeColor = Color.FromArgb(148, 163, 184);
             linkSwitchMode.LinkBehavior = LinkBehavior.HoverUnderline;
             linkSwitchMode.LinkColor = Color.FromArgb(59, 130, 246);
-            linkSwitchMode.Location = new Point(87, 591);
+            linkSwitchMode.Location = new Point(87, 581);
             linkSwitchMode.Name = "linkSwitchMode";
             linkSwitchMode.Size = new Size(338, 30);
             linkSwitchMode.TabIndex = 9;
@@ -104,8 +104,9 @@
             textConfirmPassword.ForeColor = SystemColors.Window;
             textConfirmPassword.Location = new Point(73, 420);
             textConfirmPassword.Name = "textConfirmPassword";
+            textConfirmPassword.PasswordChar = '*';
             textConfirmPassword.PlaceholderText = "Confirm Password";
-            textConfirmPassword.Size = new Size(374, 32);
+            textConfirmPassword.Size = new Size(374, 22);
             textConfirmPassword.TabIndex = 7;
             textConfirmPassword.TextChanged += textConfirmPassword_TextChanged_2;
             // 
@@ -115,20 +116,20 @@
             contextMenuStrip1.Name = "contextMenuStrip1";
             contextMenuStrip1.Size = new Size(61, 4);
             // 
-            // button1
+            // buttonSignUp
             // 
-            button1.BackColor = Color.FromArgb(66, 135, 245);
-            button1.FlatAppearance.BorderColor = Color.FromArgb(66, 135, 245);
-            button1.FlatAppearance.BorderSize = 0;
-            button1.FlatStyle = FlatStyle.Flat;
-            button1.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            button1.Location = new Point(65, 523);
-            button1.Name = "button1";
-            button1.Size = new Size(390, 56);
-            button1.TabIndex = 6;
-            button1.Text = "Create Account";
-            button1.UseVisualStyleBackColor = false;
-            button1.Click += button1_Click;
+            buttonSignUp.BackColor = Color.FromArgb(66, 135, 245);
+            buttonSignUp.FlatAppearance.BorderColor = Color.FromArgb(66, 135, 245);
+            buttonSignUp.FlatAppearance.BorderSize = 0;
+            buttonSignUp.FlatStyle = FlatStyle.Flat;
+            buttonSignUp.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            buttonSignUp.Location = new Point(65, 523);
+            buttonSignUp.Name = "buttonSignUp";
+            buttonSignUp.Size = new Size(390, 48);
+            buttonSignUp.TabIndex = 6;
+            buttonSignUp.Text = "Create Account";
+            buttonSignUp.UseVisualStyleBackColor = false;
+            buttonSignUp.Click += button1_Click;
             // 
             // panel3
             // 
@@ -149,8 +150,9 @@
             txtPassword.ForeColor = SystemColors.Window;
             txtPassword.Location = new Point(73, 328);
             txtPassword.Name = "txtPassword";
+            txtPassword.PasswordChar = '*';
             txtPassword.PlaceholderText = "Password";
-            txtPassword.Size = new Size(374, 32);
+            txtPassword.Size = new Size(374, 22);
             txtPassword.TabIndex = 4;
             txtPassword.TextChanged += txtPassword_TextChanged;
             // 
@@ -174,7 +176,7 @@
             txtUsername.Location = new Point(73, 236);
             txtUsername.Name = "txtUsername";
             txtUsername.PlaceholderText = "Username";
-            txtUsername.Size = new Size(374, 32);
+            txtUsername.Size = new Size(374, 22);
             txtUsername.TabIndex = 2;
             txtUsername.TextChanged += txtUsername_TextChanged;
             // 
@@ -205,7 +207,7 @@
             AllowDrop = true;
             AutoScaleMode = AutoScaleMode.None;
             BackColor = Color.FromArgb(11, 23, 48);
-            ClientSize = new Size(1277, 797);
+            ClientSize = new Size(1277, 701);
             Controls.Add(panel1);
             ForeColor = SystemColors.ControlLight;
             MinimumSize = new Size(261, 61);
@@ -231,7 +233,7 @@
         private Panel lineUsername;
         private Panel panel3;
         private TextBox txtPassword;
-        private Button button1;
+        private Button buttonSignUp;
         private Panel lineConfirm;
         private TextBox textConfirmPassword;
         private LinkLabel linkSwitchMode;

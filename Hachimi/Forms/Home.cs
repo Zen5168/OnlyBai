@@ -15,7 +15,7 @@ namespace Hachimi.Forms
         public Home()
         {
             InitializeComponent();
-        
+
 
             //Round the corners of controls
             RoundControl(text, 16);
@@ -44,7 +44,7 @@ namespace Hachimi.Forms
             {
                 CenterSearch();
                 AlignTopBar();
-              
+
             };
 
             panelTop.Resize += (s, e) =>
@@ -52,7 +52,8 @@ namespace Hachimi.Forms
                 CenterSearch();
                 AlignTopBar();
             };
-            
+
+
 
 
         }
@@ -95,7 +96,7 @@ namespace Hachimi.Forms
         private Label[] tabs;
         private Label selectedTab;
 
-       
+
         // Adds a section with a title and a specified number of MediaCard controls
         private void AddSection(string title, int cardCount)
         {
@@ -254,6 +255,26 @@ namespace Hachimi.Forms
         }
 
         private void mediaCard1_Load(object sender, EventArgs e)
+        {
+
+        }
+
+        private void collectionView1_Load(object sender, EventArgs e)
+        {
+
+        }
+
+        private void flowSections_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void bookmarksView1_Load(object sender, EventArgs e)
+        {
+
+        }
+
+        private void bookmarksView1_Load_1(object sender, EventArgs e)
         {
 
         }

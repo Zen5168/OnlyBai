@@ -42,6 +42,9 @@ namespace Hachimi.User_controls
 
         }
 
-        
+        private void panelBanner_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
     }
 }
