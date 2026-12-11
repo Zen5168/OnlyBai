@@ -32,7 +32,7 @@
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(LogIn));
             panel1 = new ReaLTaiizor.Controls.Panel();
             linkSwitchMode = new LinkLabel();
-            button1 = new Button();
+            buttonLogIn = new Button();
             panel3 = new Panel();
             txtPassword = new TextBox();
             contextMenuStrip1 = new ContextMenuStrip(components);
@@ -48,7 +48,7 @@
             // 
             panel1.BackColor = Color.FromArgb(20, 38, 64);
             panel1.Controls.Add(linkSwitchMode);
-            panel1.Controls.Add(button1);
+            panel1.Controls.Add(buttonLogIn);
             panel1.Controls.Add(panel3);
             panel1.Controls.Add(txtPassword);
             panel1.Controls.Add(lineUsername);
@@ -57,7 +57,7 @@
             panel1.Controls.Add(pictureBox1);
             panel1.EdgeColor = Color.FromArgb(20, 38, 64);
             panel1.Location = new Point(265, 29);
-            panel1.Margin = new Padding(2, 2, 2, 2);
+            panel1.Margin = new Padding(2);
             panel1.Name = "panel1";
             panel1.Padding = new Padding(4, 3, 4, 3);
             panel1.Size = new Size(364, 420);
@@ -73,7 +73,7 @@
             linkSwitchMode.ForeColor = Color.FromArgb(148, 163, 184);
             linkSwitchMode.LinkBehavior = LinkBehavior.HoverUnderline;
             linkSwitchMode.LinkColor = Color.FromArgb(59, 130, 246);
-            linkSwitchMode.Location = new Point(61, 338);
+            linkSwitchMode.Location = new Point(61, 330);
             linkSwitchMode.Margin = new Padding(2, 0, 2, 0);
             linkSwitchMode.Name = "linkSwitchMode";
             linkSwitchMode.Size = new Size(237, 18);
@@ -81,29 +81,31 @@
             linkSwitchMode.TabStop = true;
             linkSwitchMode.Text = "Don't have an account? Sign up";
             linkSwitchMode.TextAlign = ContentAlignment.MiddleCenter;
+            linkSwitchMode.LinkClicked += linkSwitchMode_LinkClicked;
             // 
-            // button1
+            // buttonLogIn
             // 
-            button1.BackColor = Color.FromArgb(66, 135, 245);
-            button1.FlatAppearance.BorderColor = Color.FromArgb(66, 135, 245);
-            button1.FlatAppearance.BorderSize = 0;
-            button1.FlatStyle = FlatStyle.Flat;
-            button1.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            button1.ForeColor = SystemColors.Control;
-            button1.Location = new Point(46, 289);
-            button1.Margin = new Padding(2, 2, 2, 2);
-            button1.Name = "button1";
-            button1.Size = new Size(273, 40);
-            button1.TabIndex = 6;
-            button1.Text = "Log In";
-            button1.UseVisualStyleBackColor = false;
+            buttonLogIn.BackColor = Color.FromArgb(66, 135, 245);
+            buttonLogIn.FlatAppearance.BorderColor = Color.FromArgb(66, 135, 245);
+            buttonLogIn.FlatAppearance.BorderSize = 0;
+            buttonLogIn.FlatStyle = FlatStyle.Flat;
+            buttonLogIn.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            buttonLogIn.ForeColor = SystemColors.Control;
+            buttonLogIn.Location = new Point(46, 289);
+            buttonLogIn.Margin = new Padding(2);
+            buttonLogIn.Name = "buttonLogIn";
+            buttonLogIn.Size = new Size(273, 34);
+            buttonLogIn.TabIndex = 6;
+            buttonLogIn.Text = "Log In";
+            buttonLogIn.UseVisualStyleBackColor = false;
+            buttonLogIn.Click += buttonLogIn_Click;
             // 
             // panel3
             // 
             panel3.BackColor = Color.FromArgb(37, 99, 235);
             panel3.BackgroundImageLayout = ImageLayout.None;
             panel3.Location = new Point(46, 244);
-            panel3.Margin = new Padding(2, 2, 2, 2);
+            panel3.Margin = new Padding(2);
             panel3.Name = "panel3";
             panel3.Size = new Size(273, 1);
             panel3.TabIndex = 5;
@@ -117,7 +119,7 @@
             txtPassword.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
             txtPassword.ForeColor = SystemColors.Window;
             txtPassword.Location = new Point(51, 219);
-            txtPassword.Margin = new Padding(2, 2, 2, 2);
+            txtPassword.Margin = new Padding(2);
             txtPassword.Name = "txtPassword";
             txtPassword.PasswordChar = '*';
             txtPassword.PlaceholderText = "Password";
@@ -135,7 +137,7 @@
             lineUsername.BackColor = Color.FromArgb(37, 99, 235);
             lineUsername.BackgroundImageLayout = ImageLayout.None;
             lineUsername.Location = new Point(46, 189);
-            lineUsername.Margin = new Padding(2, 2, 2, 2);
+            lineUsername.Margin = new Padding(2);
             lineUsername.Name = "lineUsername";
             lineUsername.Size = new Size(273, 1);
             lineUsername.TabIndex = 3;
@@ -149,7 +151,7 @@
             txtUsername.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
             txtUsername.ForeColor = SystemColors.Window;
             txtUsername.Location = new Point(51, 164);
-            txtUsername.Margin = new Padding(2, 2, 2, 2);
+            txtUsername.Margin = new Padding(2);
             txtUsername.Name = "txtUsername";
             txtUsername.PlaceholderText = "Username";
             txtUsername.Size = new Size(262, 22);
@@ -173,7 +175,7 @@
             // 
             pictureBox1.Image = (Image)resources.GetObject("pictureBox1.Image");
             pictureBox1.Location = new Point(148, 49);
-            pictureBox1.Margin = new Padding(2, 2, 2, 2);
+            pictureBox1.Margin = new Padding(2);
             pictureBox1.Name = "pictureBox1";
             pictureBox1.Size = new Size(67, 58);
             pictureBox1.SizeMode = PictureBoxSizeMode.Zoom;
@@ -185,9 +187,9 @@
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(11, 23, 48);
-            ClientSize = new Size(894, 421);
+            ClientSize = new Size(894, 478);
             Controls.Add(panel1);
-            Margin = new Padding(2, 2, 2, 2);
+            Margin = new Padding(2);
             Name = "LogIn";
             Text = "Hachimi";
             Load += LogIn_Load;
@@ -202,7 +204,7 @@
         private ReaLTaiizor.Controls.Panel panel1;
         private LinkLabel linkSwitchMode;
         private ContextMenuStrip contextMenuStrip1;
-        private Button button1;
+        private Button buttonLogIn;
         private Panel panel3;
         private TextBox txtPassword;
         private Panel lineUsername;
