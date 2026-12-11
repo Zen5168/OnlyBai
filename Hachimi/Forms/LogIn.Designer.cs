@@ -120,6 +120,7 @@
             txtPassword.Location = new Point(51, 219);
             txtPassword.Margin = new Padding(2, 2, 2, 2);
             txtPassword.Name = "txtPassword";
+            txtPassword.PasswordChar = '*';
             txtPassword.PlaceholderText = "Password";
             txtPassword.Size = new Size(262, 22);
             txtPassword.TabIndex = 4;

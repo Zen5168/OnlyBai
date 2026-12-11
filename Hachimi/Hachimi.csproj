@@ -11,12 +11,14 @@
 
   <ItemGroup>
     <None Remove="Assets\Icons\account.png" />
+    <None Remove="Assets\Icons\add %282%29.png" />
     <None Remove="Assets\Icons\add.png" />
     <None Remove="Assets\Icons\bookmark.png" />
     <None Remove="Assets\Icons\bookmarks.png" />
     <None Remove="Assets\Icons\close.png" />
     <None Remove="Assets\Icons\collections.png" />
     <None Remove="Assets\Icons\delete.png" />
+    <None Remove="Assets\Icons\edit.png" />
     <None Remove="Assets\Icons\favorites.png" />
     <None Remove="Assets\Icons\home.png" />
     <None Remove="Assets\Icons\search.png" />
@@ -24,6 +26,9 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Assets\Icons\account.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Assets\Icons\add (2).png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>
     <EmbeddedResource Include="Assets\Icons\add.png">
@@ -42,6 +47,9 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>
     <EmbeddedResource Include="Assets\Icons\delete.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Assets\Icons\edit.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>
     <EmbeddedResource Include="Assets\Icons\favorites.png">

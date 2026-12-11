@@ -29,8 +29,16 @@
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(BookDetail));
-            panelBanner = new Panel();
-            labelDescription = new Label();
+            panel1 = new Panel();
+            LabelTtile = new Label();
+            picCover = new PictureBox();
+            btnAdd = new Button();
+            tableLayoutPanel1 = new TableLayoutPanel();
+            labelGenre3 = new Button();
+            labelGenre2 = new Button();
+            labelGenre1 = new Button();
+            btnFavorite = new Button();
+            btnBookmark = new Button();
             panelInfo = new TableLayoutPanel();
             status = new Label();
             releaseDate = new Label();
@@ -38,175 +46,65 @@
             labelAuthor = new Label();
             labelRelease = new Label();
             labelStatus = new Label();
-            btnBookmark = new Button();
-            btnFavorite = new Button();
-            tableLayoutPanel1 = new TableLayoutPanel();
-            labelGenre3 = new Button();
-            labelGenre2 = new Button();
-            labelGenre1 = new Button();
-            btnAdd = new Button();
-            picCover = new PictureBox();
-            panel1 = new Panel();
-            LabelTtile = new Label();
-            panelBanner.SuspendLayout();
-            panelInfo.SuspendLayout();
-            tableLayoutPanel1.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)picCover).BeginInit();
+            labelDescription = new Label();
+            panelBanner = new Panel();
             panel1.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)picCover).BeginInit();
+            tableLayoutPanel1.SuspendLayout();
+            panelInfo.SuspendLayout();
+            panelBanner.SuspendLayout();
             SuspendLayout();
             // 
-            // panelBanner
+            // panel1
             // 
-            panelBanner.Anchor = AnchorStyles.None;
-            panelBanner.BackColor = Color.FromArgb(11, 23, 48);
-            panelBanner.Controls.Add(labelDescription);
-            panelBanner.Controls.Add(panelInfo);
-            panelBanner.Controls.Add(btnBookmark);
-            panelBanner.Controls.Add(btnFavorite);
-            panelBanner.Controls.Add(tableLayoutPanel1);
-            panelBanner.Controls.Add(btnAdd);
-            panelBanner.Controls.Add(picCover);
-            panelBanner.Controls.Add(panel1);
-            panelBanner.Font = new Font("Microsoft Sans Serif", 8.25F);
-            panelBanner.Location = new Point(3, 3);
-            panelBanner.Name = "panelBanner";
-            panelBanner.Padding = new Padding(0, 0, 0, 24);
-            panelBanner.Size = new Size(1367, 818);
-            panelBanner.TabIndex = 0;
+            panel1.BackColor = Color.FromArgb(18, 35, 63);
+            panel1.Controls.Add(LabelTtile);
+            panel1.Dock = DockStyle.Top;
+            panel1.Location = new Point(0, 0);
+            panel1.Margin = new Padding(1);
+            panel1.Name = "panel1";
+            panel1.Size = new Size(1400, 236);
+            panel1.TabIndex = 1;
             // 
-            // labelDescription
+            // LabelTtile
             // 
-            labelDescription.AutoSize = true;
-            labelDescription.Font = new Font("Microsoft Sans Serif", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            labelDescription.ForeColor = SystemColors.ControlLightLight;
-            labelDescription.Location = new Point(409, 608);
-            labelDescription.MaximumSize = new Size(620, 0);
-            labelDescription.Name = "labelDescription";
-            labelDescription.Size = new Size(618, 125);
-            labelDescription.TabIndex = 13;
-            labelDescription.Text = resources.GetString("labelDescription.Text");
+            LabelTtile.AutoSize = true;
+            LabelTtile.BackColor = Color.Transparent;
+            LabelTtile.Font = new Font("Segoe UI Semibold", 24F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            LabelTtile.ForeColor = SystemColors.ControlLightLight;
+            LabelTtile.Location = new Point(278, 178);
+            LabelTtile.Margin = new Padding(1, 0, 1, 0);
+            LabelTtile.Name = "LabelTtile";
+            LabelTtile.Size = new Size(83, 45);
+            LabelTtile.TabIndex = 0;
+            LabelTtile.Text = "Title";
             // 
-            // panelInfo
+            // picCover
             // 
-            panelInfo.ColumnCount = 2;
-            panelInfo.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 44.35484F));
-            panelInfo.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55.64516F));
-            panelInfo.Controls.Add(status, 1, 2);
-            panelInfo.Controls.Add(releaseDate, 1, 1);
-            panelInfo.Controls.Add(authorName, 1, 0);
-            panelInfo.Controls.Add(labelAuthor, 0, 0);
-            panelInfo.Controls.Add(labelRelease, 0, 1);
-            panelInfo.Controls.Add(labelStatus, 0, 2);
-            panelInfo.Location = new Point(23, 593);
-            panelInfo.Name = "panelInfo";
-            panelInfo.RowCount = 3;
-            panelInfo.RowStyles.Add(new RowStyle(SizeType.Percent, 33.3333321F));
-            panelInfo.RowStyles.Add(new RowStyle(SizeType.Percent, 33.3333321F));
-            panelInfo.RowStyles.Add(new RowStyle(SizeType.Percent, 33.3333321F));
-            panelInfo.Size = new Size(365, 181);
-            panelInfo.TabIndex = 12;
+            picCover.BackColor = Color.FromArgb(18, 35, 63);
+            picCover.Location = new Point(16, 73);
+            picCover.Margin = new Padding(1);
+            picCover.Name = "picCover";
+            picCover.Size = new Size(245, 264);
+            picCover.TabIndex = 1;
+            picCover.TabStop = false;
             // 
-            // status
+            // btnAdd
             // 
-            status.AutoSize = true;
-            status.Font = new Font("Segoe UI", 10F);
-            status.ForeColor = SystemColors.ControlLightLight;
-            status.Location = new Point(164, 120);
-            status.Name = "status";
-            status.Padding = new Padding(0, 0, 0, 24);
-            status.Size = new Size(114, 52);
-            status.TabIndex = 18;
-            status.Text = "Placeholder";
-            // 
-            // releaseDate
-            // 
-            releaseDate.AutoSize = true;
-            releaseDate.Font = new Font("Segoe UI", 10F);
-            releaseDate.ForeColor = SystemColors.ControlLightLight;
-            releaseDate.Location = new Point(164, 60);
-            releaseDate.Name = "releaseDate";
-            releaseDate.Padding = new Padding(0, 0, 0, 24);
-            releaseDate.Size = new Size(114, 52);
-            releaseDate.TabIndex = 17;
-            releaseDate.Text = "Placeholder";
-            // 
-            // authorName
-            // 
-            authorName.AutoSize = true;
-            authorName.Font = new Font("Segoe UI", 10F);
-            authorName.ForeColor = SystemColors.ControlLightLight;
-            authorName.Location = new Point(164, 0);
-            authorName.Name = "authorName";
-            authorName.Padding = new Padding(0, 0, 0, 24);
-            authorName.Size = new Size(114, 52);
-            authorName.TabIndex = 16;
-            authorName.Text = "Placeholder";
-            // 
-            // labelAuthor
-            // 
-            labelAuthor.AutoSize = true;
-            labelAuthor.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Bold);
-            labelAuthor.ForeColor = SystemColors.ControlLightLight;
-            labelAuthor.Location = new Point(3, 0);
-            labelAuthor.Name = "labelAuthor";
-            labelAuthor.Padding = new Padding(0, 0, 0, 24);
-            labelAuthor.Size = new Size(89, 54);
-            labelAuthor.TabIndex = 13;
-            labelAuthor.Text = "Author:";
-            // 
-            // labelRelease
-            // 
-            labelRelease.AutoSize = true;
-            labelRelease.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Bold);
-            labelRelease.ForeColor = SystemColors.ControlLightLight;
-            labelRelease.Location = new Point(3, 60);
-            labelRelease.Name = "labelRelease";
-            labelRelease.Padding = new Padding(0, 0, 0, 24);
-            labelRelease.Size = new Size(152, 54);
-            labelRelease.TabIndex = 14;
-            labelRelease.Text = "Release Date :";
-            // 
-            // labelStatus
-            // 
-            labelStatus.AutoSize = true;
-            labelStatus.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Bold);
-            labelStatus.ForeColor = SystemColors.ControlLightLight;
-            labelStatus.Location = new Point(3, 120);
-            labelStatus.Name = "labelStatus";
-            labelStatus.Padding = new Padding(0, 0, 0, 24);
-            labelStatus.Size = new Size(78, 54);
-            labelStatus.TabIndex = 15;
-            labelStatus.Text = "Status:";
-            // 
-            // btnBookmark
-            // 
-            btnBookmark.BackColor = Color.FromArgb(18, 35, 63);
-            btnBookmark.FlatAppearance.BorderColor = Color.FromArgb(66, 135, 245);
-            btnBookmark.FlatAppearance.BorderSize = 0;
-            btnBookmark.FlatStyle = FlatStyle.Flat;
-            btnBookmark.Font = new Font("Segoe UI", 8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            btnBookmark.ForeColor = SystemColors.ControlLightLight;
-            btnBookmark.Image = (Image)resources.GetObject("btnBookmark.Image");
-            btnBookmark.Location = new Point(809, 498);
-            btnBookmark.Name = "btnBookmark";
-            btnBookmark.Size = new Size(70, 65);
-            btnBookmark.TabIndex = 11;
-            btnBookmark.UseVisualStyleBackColor = false;
-            // 
-            // btnFavorite
-            // 
-            btnFavorite.BackColor = Color.FromArgb(18, 35, 63);
-            btnFavorite.FlatAppearance.BorderColor = Color.FromArgb(66, 135, 245);
-            btnFavorite.FlatAppearance.BorderSize = 0;
-            btnFavorite.FlatStyle = FlatStyle.Flat;
-            btnFavorite.Font = new Font("Segoe UI", 8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            btnFavorite.ForeColor = SystemColors.ControlLightLight;
-            btnFavorite.Image = (Image)resources.GetObject("btnFavorite.Image");
-            btnFavorite.Location = new Point(726, 498);
-            btnFavorite.Name = "btnFavorite";
-            btnFavorite.Size = new Size(70, 65);
-            btnFavorite.TabIndex = 10;
-            btnFavorite.UseVisualStyleBackColor = false;
+            btnAdd.BackColor = Color.FromArgb(66, 135, 245);
+            btnAdd.FlatAppearance.BorderColor = Color.FromArgb(66, 135, 245);
+            btnAdd.FlatAppearance.BorderSize = 0;
+            btnAdd.FlatStyle = FlatStyle.Flat;
+            btnAdd.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnAdd.ForeColor = SystemColors.ControlLightLight;
+            btnAdd.Location = new Point(290, 299);
+            btnAdd.Margin = new Padding(1);
+            btnAdd.Name = "btnAdd";
+            btnAdd.Size = new Size(205, 39);
+            btnAdd.TabIndex = 7;
+            btnAdd.Text = "Add to Collection";
+            btnAdd.UseVisualStyleBackColor = false;
+            btnAdd.Click += btnAdd_Click;
             // 
             // tableLayoutPanel1
             // 
@@ -214,15 +112,21 @@
             tableLayoutPanel1.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.3333321F));
             tableLayoutPanel1.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.3333321F));
             tableLayoutPanel1.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.3333321F));
+            tableLayoutPanel1.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.3333321F));
+            tableLayoutPanel1.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.3333321F));
+            tableLayoutPanel1.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.3333321F));
             tableLayoutPanel1.Controls.Add(labelGenre3, 2, 0);
             tableLayoutPanel1.Controls.Add(labelGenre2, 1, 0);
             tableLayoutPanel1.Controls.Add(labelGenre1, 0, 0);
-            tableLayoutPanel1.Location = new Point(409, 414);
+            tableLayoutPanel1.Location = new Point(286, 248);
+            tableLayoutPanel1.Margin = new Padding(1);
             tableLayoutPanel1.Name = "tableLayoutPanel1";
             tableLayoutPanel1.RowCount = 1;
             tableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            tableLayoutPanel1.Size = new Size(406, 62);
+            tableLayoutPanel1.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tableLayoutPanel1.Size = new Size(295, 44);
             tableLayoutPanel1.TabIndex = 9;
+            tableLayoutPanel1.Paint += tableLayoutPanel1_Paint;
             // 
             // labelGenre3
             // 
@@ -233,10 +137,10 @@
             labelGenre3.FlatStyle = FlatStyle.Flat;
             labelGenre3.Font = new Font("Segoe UI", 8F, FontStyle.Regular, GraphicsUnit.Point, 0);
             labelGenre3.ForeColor = SystemColors.ControlLightLight;
-            labelGenre3.Location = new Point(278, 14);
-            labelGenre3.Margin = new Padding(8, 8, 0, 8);
+            labelGenre3.Location = new Point(197, 9);
+            labelGenre3.Margin = new Padding(1, 1, 0, 1);
             labelGenre3.Name = "labelGenre3";
-            labelGenre3.Size = new Size(113, 33);
+            labelGenre3.Size = new Size(80, 25);
             labelGenre3.TabIndex = 10;
             labelGenre3.Text = "Placeholder";
             labelGenre3.UseCompatibleTextRendering = true;
@@ -251,13 +155,14 @@
             labelGenre2.FlatStyle = FlatStyle.Flat;
             labelGenre2.Font = new Font("Segoe UI", 8F, FontStyle.Regular, GraphicsUnit.Point, 0);
             labelGenre2.ForeColor = SystemColors.ControlLightLight;
-            labelGenre2.Location = new Point(143, 14);
-            labelGenre2.Margin = new Padding(8, 8, 0, 8);
+            labelGenre2.Location = new Point(99, 9);
+            labelGenre2.Margin = new Padding(1, 1, 0, 1);
             labelGenre2.Name = "labelGenre2";
-            labelGenre2.Size = new Size(112, 33);
+            labelGenre2.Size = new Size(80, 25);
             labelGenre2.TabIndex = 9;
             labelGenre2.Text = "Placeholder";
             labelGenre2.UseVisualStyleBackColor = false;
+            labelGenre2.Click += labelGenre2_Click;
             // 
             // labelGenre1
             // 
@@ -268,103 +173,226 @@
             labelGenre1.FlatStyle = FlatStyle.Flat;
             labelGenre1.Font = new Font("Segoe UI", 8F, FontStyle.Regular, GraphicsUnit.Point, 0);
             labelGenre1.ForeColor = SystemColors.ControlLightLight;
-            labelGenre1.Location = new Point(8, 14);
-            labelGenre1.Margin = new Padding(8, 8, 0, 8);
+            labelGenre1.Location = new Point(3, 9);
+            labelGenre1.Margin = new Padding(3, 2, 0, 2);
             labelGenre1.Name = "labelGenre1";
-            labelGenre1.Size = new Size(112, 33);
+            labelGenre1.Size = new Size(80, 25);
             labelGenre1.TabIndex = 8;
             labelGenre1.Text = "Placeholder";
             labelGenre1.UseVisualStyleBackColor = false;
+            labelGenre1.Click += labelGenre1_Click;
             // 
-            // btnAdd
+            // btnFavorite
             // 
-            btnAdd.BackColor = Color.FromArgb(66, 135, 245);
-            btnAdd.FlatAppearance.BorderColor = Color.FromArgb(66, 135, 245);
-            btnAdd.FlatAppearance.BorderSize = 0;
-            btnAdd.FlatStyle = FlatStyle.Flat;
-            btnAdd.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            btnAdd.ForeColor = SystemColors.ControlLightLight;
-            btnAdd.Location = new Point(417, 498);
-            btnAdd.Name = "btnAdd";
-            btnAdd.Size = new Size(293, 65);
-            btnAdd.TabIndex = 7;
-            btnAdd.Text = "Add to Collection";
-            btnAdd.UseVisualStyleBackColor = false;
-            btnAdd.Click += btnAdd_Click;
+            btnFavorite.BackColor = Color.FromArgb(18, 35, 63);
+            btnFavorite.BackgroundImageLayout = ImageLayout.Zoom;
+            btnFavorite.FlatAppearance.BorderColor = Color.FromArgb(66, 135, 245);
+            btnFavorite.FlatAppearance.BorderSize = 0;
+            btnFavorite.FlatStyle = FlatStyle.Flat;
+            btnFavorite.Font = new Font("Segoe UI", 8F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            btnFavorite.ForeColor = SystemColors.ControlLightLight;
+            btnFavorite.Image = (Image)resources.GetObject("btnFavorite.Image");
+            btnFavorite.Location = new Point(508, 299);
+            btnFavorite.Margin = new Padding(1);
+            btnFavorite.Name = "btnFavorite";
+            btnFavorite.Size = new Size(49, 39);
+            btnFavorite.TabIndex = 10;
+            btnFavorite.UseVisualStyleBackColor = false;
             // 
-            // picCover
+            // btnBookmark
             // 
-            picCover.BackColor = Color.FromArgb(18, 35, 63);
-            picCover.Location = new Point(23, 121);
-            picCover.Name = "picCover";
-            picCover.Size = new Size(350, 440);
-            picCover.TabIndex = 1;
-            picCover.TabStop = false;
+            btnBookmark.BackColor = Color.FromArgb(18, 35, 63);
+            btnBookmark.BackgroundImageLayout = ImageLayout.Zoom;
+            btnBookmark.FlatAppearance.BorderColor = Color.FromArgb(66, 135, 245);
+            btnBookmark.FlatAppearance.BorderSize = 0;
+            btnBookmark.FlatStyle = FlatStyle.Flat;
+            btnBookmark.Font = new Font("Segoe UI", 8F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            btnBookmark.ForeColor = SystemColors.ControlLightLight;
+            btnBookmark.Image = (Image)resources.GetObject("btnBookmark.Image");
+            btnBookmark.Location = new Point(566, 299);
+            btnBookmark.Margin = new Padding(1);
+            btnBookmark.Name = "btnBookmark";
+            btnBookmark.Size = new Size(49, 39);
+            btnBookmark.TabIndex = 11;
+            btnBookmark.UseVisualStyleBackColor = false;
             // 
-            // panel1
+            // panelInfo
             // 
-            panel1.BackColor = Color.FromArgb(18, 35, 63);
-            panel1.Controls.Add(LabelTtile);
-            panel1.Location = new Point(12, 14);
-            panel1.Name = "panel1";
-            panel1.Size = new Size(1121, 373);
-            panel1.TabIndex = 1;
+            panelInfo.ColumnCount = 2;
+            panelInfo.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 44.35484F));
+            panelInfo.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55.64516F));
+            panelInfo.Controls.Add(status, 1, 2);
+            panelInfo.Controls.Add(releaseDate, 1, 1);
+            panelInfo.Controls.Add(authorName, 1, 0);
+            panelInfo.Controls.Add(labelAuthor, 0, 0);
+            panelInfo.Controls.Add(labelRelease, 0, 1);
+            panelInfo.Controls.Add(labelStatus, 0, 2);
+            panelInfo.Location = new Point(16, 356);
+            panelInfo.Margin = new Padding(1);
+            panelInfo.Name = "panelInfo";
+            panelInfo.RowCount = 3;
+            panelInfo.RowStyles.Add(new RowStyle(SizeType.Percent, 33.3333321F));
+            panelInfo.RowStyles.Add(new RowStyle(SizeType.Percent, 33.3333321F));
+            panelInfo.RowStyles.Add(new RowStyle(SizeType.Percent, 33.3333321F));
+            panelInfo.RowStyles.Add(new RowStyle(SizeType.Absolute, 12F));
+            panelInfo.Size = new Size(256, 109);
+            panelInfo.TabIndex = 12;
             // 
-            // LabelTtile
+            // status
             // 
-            LabelTtile.AutoSize = true;
-            LabelTtile.BackColor = Color.Transparent;
-            LabelTtile.Font = new Font("Segoe UI Semibold", 24F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            LabelTtile.ForeColor = SystemColors.ControlLightLight;
-            LabelTtile.Location = new Point(397, 297);
-            LabelTtile.Name = "LabelTtile";
-            LabelTtile.Size = new Size(123, 65);
-            LabelTtile.TabIndex = 0;
-            LabelTtile.Text = "Title";
+            status.AutoSize = true;
+            status.Font = new Font("Segoe UI", 10F);
+            status.ForeColor = SystemColors.ControlLightLight;
+            status.Location = new Point(114, 72);
+            status.Margin = new Padding(1, 0, 1, 0);
+            status.Name = "status";
+            status.Padding = new Padding(0, 0, 0, 3);
+            status.Size = new Size(79, 22);
+            status.TabIndex = 18;
+            status.Text = "Placeholder";
+            // 
+            // releaseDate
+            // 
+            releaseDate.AutoSize = true;
+            releaseDate.Font = new Font("Segoe UI", 10F);
+            releaseDate.ForeColor = SystemColors.ControlLightLight;
+            releaseDate.Location = new Point(114, 36);
+            releaseDate.Margin = new Padding(1, 0, 1, 0);
+            releaseDate.Name = "releaseDate";
+            releaseDate.Padding = new Padding(0, 0, 0, 3);
+            releaseDate.Size = new Size(79, 22);
+            releaseDate.TabIndex = 17;
+            releaseDate.Text = "Placeholder";
+            // 
+            // authorName
+            // 
+            authorName.AutoSize = true;
+            authorName.Font = new Font("Segoe UI", 10F);
+            authorName.ForeColor = SystemColors.ControlLightLight;
+            authorName.Location = new Point(114, 0);
+            authorName.Margin = new Padding(1, 0, 1, 0);
+            authorName.Name = "authorName";
+            authorName.Padding = new Padding(0, 0, 0, 3);
+            authorName.Size = new Size(79, 22);
+            authorName.TabIndex = 16;
+            authorName.Text = "Placeholder";
+            // 
+            // labelAuthor
+            // 
+            labelAuthor.AutoSize = true;
+            labelAuthor.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Bold);
+            labelAuthor.ForeColor = SystemColors.ControlLightLight;
+            labelAuthor.Location = new Point(1, 0);
+            labelAuthor.Margin = new Padding(1, 0, 1, 0);
+            labelAuthor.Name = "labelAuthor";
+            labelAuthor.Padding = new Padding(0, 0, 0, 3);
+            labelAuthor.Size = new Size(62, 23);
+            labelAuthor.TabIndex = 13;
+            labelAuthor.Text = "Author:";
+            // 
+            // labelRelease
+            // 
+            labelRelease.AutoSize = true;
+            labelRelease.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Bold);
+            labelRelease.ForeColor = SystemColors.ControlLightLight;
+            labelRelease.Location = new Point(1, 36);
+            labelRelease.Margin = new Padding(1, 0, 1, 0);
+            labelRelease.Name = "labelRelease";
+            labelRelease.Padding = new Padding(0, 0, 0, 3);
+            labelRelease.Size = new Size(104, 23);
+            labelRelease.TabIndex = 14;
+            labelRelease.Text = "Release Date :";
+            // 
+            // labelStatus
+            // 
+            labelStatus.AutoSize = true;
+            labelStatus.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Bold);
+            labelStatus.ForeColor = SystemColors.ControlLightLight;
+            labelStatus.Location = new Point(1, 72);
+            labelStatus.Margin = new Padding(1, 0, 1, 0);
+            labelStatus.Name = "labelStatus";
+            labelStatus.Padding = new Padding(0, 0, 0, 3);
+            labelStatus.Size = new Size(54, 23);
+            labelStatus.TabIndex = 15;
+            labelStatus.Text = "Status:";
+            // 
+            // labelDescription
+            // 
+            labelDescription.Font = new Font("Microsoft Sans Serif", 10F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            labelDescription.ForeColor = SystemColors.ControlLightLight;
+            labelDescription.Location = new Point(290, 357);
+            labelDescription.Margin = new Padding(1, 0, 1, 0);
+            labelDescription.Name = "labelDescription";
+            labelDescription.Size = new Size(555, 119);
+            labelDescription.TabIndex = 13;
+            labelDescription.Text = resources.GetString("labelDescription.Text");
+            labelDescription.Click += labelDescription_Click;
+            // 
+            // panelBanner
+            // 
+            panelBanner.BackColor = Color.FromArgb(11, 23, 48);
+            panelBanner.Controls.Add(labelDescription);
+            panelBanner.Controls.Add(panelInfo);
+            panelBanner.Controls.Add(btnBookmark);
+            panelBanner.Controls.Add(btnFavorite);
+            panelBanner.Controls.Add(tableLayoutPanel1);
+            panelBanner.Controls.Add(btnAdd);
+            panelBanner.Controls.Add(picCover);
+            panelBanner.Controls.Add(panel1);
+            panelBanner.Font = new Font("Microsoft Sans Serif", 8.25F);
+            panelBanner.Location = new Point(0, 0);
+            panelBanner.Margin = new Padding(1);
+            panelBanner.Name = "panelBanner";
+            panelBanner.Padding = new Padding(0, 0, 0, 8);
+            panelBanner.Size = new Size(1400, 804);
+            panelBanner.TabIndex = 0;
+            panelBanner.Paint += panelBanner_Paint;
             // 
             // BookDetail
             // 
-            AutoScaleDimensions = new SizeF(10F, 25F);
+            AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             AutoScroll = true;
             BackColor = Color.FromArgb(11, 23, 48);
             BackgroundImageLayout = ImageLayout.Zoom;
             Controls.Add(panelBanner);
+            Margin = new Padding(2);
             Name = "BookDetail";
             Size = new Size(1400, 814);
-            panelBanner.ResumeLayout(false);
-            panelBanner.PerformLayout();
-            panelInfo.ResumeLayout(false);
-            panelInfo.PerformLayout();
-            tableLayoutPanel1.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)picCover).EndInit();
             panel1.ResumeLayout(false);
             panel1.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)picCover).EndInit();
+            tableLayoutPanel1.ResumeLayout(false);
+            panelInfo.ResumeLayout(false);
+            panelInfo.PerformLayout();
+            panelBanner.ResumeLayout(false);
             ResumeLayout(false);
         }
 
         #endregion
 
-        private Panel panelBanner;
-        private PictureBox picCover;
-        private Label LabelTtile;
+        private Button button4;
+        private TableLayoutPanel tableLayoutPanel2;
         private Panel panel1;
+        private Label LabelTtile;
+        private PictureBox picCover;
         private Button btnAdd;
-        private Button labelGenre1;
         private TableLayoutPanel tableLayoutPanel1;
         private Button labelGenre3;
         private Button labelGenre2;
-        private Button button4;
+        private Button labelGenre1;
         private Button btnFavorite;
         private Button btnBookmark;
-        private TableLayoutPanel tableLayoutPanel2;
-        private Label labelRelease;
-        private Label labelStatus;
-        private Label labelAuthor;
-        private Label labelDescription;
+        private TableLayoutPanel panelInfo;
         private Label status;
         private Label releaseDate;
         private Label authorName;
-        private TableLayoutPanel panelInfo;
+        private Label labelAuthor;
+        private Label labelRelease;
+        private Label labelStatus;
+        private Label labelDescription;
+        private Panel panelBanner;
+
+
     }
 }

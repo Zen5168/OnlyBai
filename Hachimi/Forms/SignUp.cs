@@ -103,7 +103,7 @@ namespace Hachimi.Forms
             textConfirmPassword.Left = (panel1.Width - textConfirmPassword.Width) / 2;
             lineUsername.Left = (panel1.Width - lineUsername.Width) / 2;
             lineConfirm.Left = (panel1.Width - lineConfirm.Width) / 2;
-            button1.Left = (panel1.Width - button1.Width) / 2;
+            buttonSignUp.Left = (panel1.Width - buttonSignUp.Width) / 2;
             linkSwitchMode.Left = (panel1.Width - linkSwitchMode.Width) / 2;
         }
 
