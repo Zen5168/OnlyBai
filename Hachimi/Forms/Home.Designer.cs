@@ -30,6 +30,7 @@
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Home));
             panelContent = new Panel();
+            flowSections = new FlowLayoutPanel();
             panelTab = new Panel();
             panelUnderline = new Panel();
             tableLayoutPanel3 = new TableLayoutPanel();
@@ -38,7 +39,6 @@
             labelTab2 = new Label();
             labelTab3 = new Label();
             labelTab5 = new Label();
-            flowSections = new FlowLayoutPanel();
             panelSearch = new Panel();
             text = new TextBox();
             btnSearch = new Button();
@@ -64,7 +64,6 @@
             tableLayoutPanel1.SuspendLayout();
             panelTop.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)picLogo).BeginInit();
-            panelCardArea.SuspendLayout();
             SuspendLayout();
             // 
             // panelContent
@@ -72,6 +71,7 @@
             panelContent.AutoScroll = true;
             panelContent.AutoSizeMode = AutoSizeMode.GrowAndShrink;
             panelContent.BackColor = Color.FromArgb(0, 2, 45, 48);
+            panelContent.Controls.Add(flowSections);
             panelContent.Controls.Add(panelTab);
             panelContent.Dock = DockStyle.Fill;
             panelContent.Location = new Point(192, 112);
@@ -80,6 +80,17 @@
             panelContent.Size = new Size(1092, 589);
             panelContent.TabIndex = 0;
             panelContent.Paint += panelContent_Paint;
+            // 
+            // flowSections
+            // 
+            flowSections.AutoScroll = true;
+            flowSections.Dock = DockStyle.Fill;
+            flowSections.FlowDirection = FlowDirection.TopDown;
+            flowSections.Location = new Point(0, 88);
+            flowSections.Name = "flowSections";
+            flowSections.Size = new Size(1092, 501);
+            flowSections.TabIndex = 4;
+            flowSections.WrapContents = false;
             // 
             // panelTab
             // 
@@ -200,21 +211,6 @@
             labelTab5.Text = "Placeholder";
             labelTab5.TextAlign = ContentAlignment.MiddleLeft;
             labelTab5.Click += labelTab5_Click;
-            // 
-            // flowSections
-            // 
-            flowSections.AutoScroll = true;
-            flowSections.AutoSize = true;
-            flowSections.Dock = DockStyle.Fill;
-            flowSections.FlowDirection = FlowDirection.TopDown;
-            flowSections.Location = new Point(0, 0);
-            flowSections.Margin = new Padding(2);
-            flowSections.Name = "flowSections";
-            flowSections.Padding = new Padding(12, 12, 12, 64);
-            flowSections.Size = new Size(1598, 623);
-            flowSections.TabIndex = 0;
-            flowSections.WrapContents = false;
-            flowSections.Paint += flowSections_Paint;
             // 
             // panelSearch
             // 
@@ -479,7 +475,6 @@
             // panelCardArea
             // 
             panelCardArea.AutoScroll = true;
-            panelCardArea.Controls.Add(flowSections);
             panelCardArea.Location = new Point(326, 360);
             panelCardArea.Name = "panelCardArea";
             panelCardArea.Padding = new Padding(0, 0, 0, 30);
@@ -512,8 +507,6 @@
             tableLayoutPanel1.ResumeLayout(false);
             panelTop.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)picLogo).EndInit();
-            panelCardArea.ResumeLayout(false);
-            panelCardArea.PerformLayout();
             ResumeLayout(false);
         }
 
@@ -542,8 +535,9 @@
         private Panel panelUnderline;
         private TextBox text;
         private Label labelTab4;
-        private FlowLayoutPanel flowSections;
+      
         private Panel panelCardArea;
         private Button btnCollections;
+        private FlowLayoutPanel flowSections;
     }
 }
