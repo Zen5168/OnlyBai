@@ -73,10 +73,10 @@
             linkSwitchMode.ForeColor = Color.FromArgb(148, 163, 184);
             linkSwitchMode.LinkBehavior = LinkBehavior.HoverUnderline;
             linkSwitchMode.LinkColor = Color.FromArgb(59, 130, 246);
-            linkSwitchMode.Location = new Point(61, 330);
+            linkSwitchMode.Location = new Point(46, 345);
             linkSwitchMode.Margin = new Padding(2, 0, 2, 0);
             linkSwitchMode.Name = "linkSwitchMode";
-            linkSwitchMode.Size = new Size(237, 18);
+            linkSwitchMode.Size = new Size(273, 34);
             linkSwitchMode.TabIndex = 9;
             linkSwitchMode.TabStop = true;
             linkSwitchMode.Text = "Don't have an account? Sign up";
