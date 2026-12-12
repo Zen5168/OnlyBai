@@ -32,7 +32,7 @@
             panelHeader = new Panel();
             labelDescription = new Label();
             labelName = new Label();
-            btnBookmarks = new Button();
+            iconBookmarks = new Button();
             panelBooksBar = new Panel();
             panelButton = new Panel();
             tableLayoutPanel1 = new TableLayoutPanel();
@@ -56,7 +56,7 @@
             // 
             panelHeader.Controls.Add(labelDescription);
             panelHeader.Controls.Add(labelName);
-            panelHeader.Controls.Add(btnBookmarks);
+            panelHeader.Controls.Add(iconBookmarks);
             panelHeader.Dock = DockStyle.Top;
             panelHeader.Location = new Point(0, 0);
             panelHeader.Name = "panelHeader";
@@ -79,11 +79,13 @@
             // 
             // labelName
             // 
+            labelName.BackColor = Color.Transparent;
             labelName.Dock = DockStyle.Top;
             labelName.Font = new Font("Segoe UI Semibold", 20F, FontStyle.Bold, GraphicsUnit.Point, 0);
             labelName.ForeColor = SystemColors.Window;
             labelName.Location = new Point(78, 20);
             labelName.Name = "labelName";
+            labelName.Padding = new Padding(0, 0, 0, 16);
             labelName.Size = new Size(892, 51);
             labelName.TabIndex = 12;
             labelName.Text = "Bookmarks";
@@ -91,25 +93,26 @@
             labelName.UseWaitCursor = true;
             labelName.Click += labelName_Click_1;
             // 
-            // btnBookmarks
+            // iconBookmarks
             // 
-            btnBookmarks.BackColor = Color.Transparent;
-            btnBookmarks.Dock = DockStyle.Left;
-            btnBookmarks.Enabled = false;
-            btnBookmarks.FlatAppearance.BorderColor = Color.FromArgb(66, 135, 245);
-            btnBookmarks.FlatAppearance.BorderSize = 0;
-            btnBookmarks.FlatStyle = FlatStyle.Flat;
-            btnBookmarks.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            btnBookmarks.ForeColor = SystemColors.Control;
-            btnBookmarks.Image = (Image)resources.GetObject("btnBookmarks.Image");
-            btnBookmarks.Location = new Point(20, 20);
-            btnBookmarks.Margin = new Padding(0);
-            btnBookmarks.Name = "btnBookmarks";
-            btnBookmarks.Size = new Size(58, 77);
-            btnBookmarks.TabIndex = 11;
-            btnBookmarks.TextAlign = ContentAlignment.MiddleRight;
-            btnBookmarks.UseVisualStyleBackColor = false;
-            btnBookmarks.Click += btnBookmarks_Click;
+            iconBookmarks.BackColor = Color.Transparent;
+            iconBookmarks.Dock = DockStyle.Left;
+            iconBookmarks.Enabled = false;
+            iconBookmarks.FlatAppearance.BorderColor = Color.FromArgb(66, 135, 245);
+            iconBookmarks.FlatAppearance.BorderSize = 0;
+            iconBookmarks.FlatStyle = FlatStyle.Flat;
+            iconBookmarks.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            iconBookmarks.ForeColor = SystemColors.Control;
+            iconBookmarks.Image = (Image)resources.GetObject("iconBookmarks.Image");
+            iconBookmarks.Location = new Point(20, 20);
+            iconBookmarks.Margin = new Padding(0);
+            iconBookmarks.Name = "iconBookmarks";
+            iconBookmarks.Padding = new Padding(0, 0, 0, 40);
+            iconBookmarks.Size = new Size(58, 77);
+            iconBookmarks.TabIndex = 11;
+            iconBookmarks.TextAlign = ContentAlignment.MiddleRight;
+            iconBookmarks.UseVisualStyleBackColor = false;
+            iconBookmarks.Click += btnBookmarks_Click;
             // 
             // panelBooksBar
             // 
@@ -121,6 +124,7 @@
             panelBooksBar.Padding = new Padding(30, 0, 0, 0);
             panelBooksBar.Size = new Size(1000, 64);
             panelBooksBar.TabIndex = 2;
+            panelBooksBar.Paint += panelBooksBar_Paint;
             // 
             // panelButton
             // 
@@ -267,6 +271,7 @@
             label1.TabIndex = 2;
             label1.Text = "Tap the bookmark icon on any book to save it here";
             label1.TextAlign = ContentAlignment.TopCenter;
+            label1.Click += label1_Click;
             // 
             // buttonBrowse
             // 
@@ -282,7 +287,7 @@
             buttonBrowse.Margin = new Padding(0, 0, 10, 0);
             buttonBrowse.Name = "buttonBrowse";
             buttonBrowse.Padding = new Padding(0, 4, 0, 4);
-            buttonBrowse.Size = new Size(150, 36);
+            buttonBrowse.Size = new Size(150, 40);
             buttonBrowse.TabIndex = 9;
             buttonBrowse.Text = "Browse Now";
             buttonBrowse.UseVisualStyleBackColor = false;
@@ -322,7 +327,7 @@
         private Button labelFilter4;
         private Label labelName;
         private Label labelDescription;
-        private Button btnBookmarks;
+        private Button iconBookmarks;
         private Panel panelEmpty;
         private FlowLayoutPanel flowLayoutEmpty;
         private Label labelEmpty;

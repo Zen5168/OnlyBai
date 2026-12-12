@@ -22,10 +22,10 @@ namespace Hachimi.User_controls
             RoundControl(buttonAddBooks, 8);
 
             //Filter Labels
-            RoundControl(labelFilter1, 16);
-            RoundControl(labelFilter2, 16);
-            RoundControl(labelFilter3, 16);
-            RoundControl(labelFilter4, 16);
+            RoundControl(labelFilter1, 24);
+            RoundControl(labelFilter2, 24);
+            RoundControl(labelFilter3, 24);
+            RoundControl(labelFilter4, 24);
 
             panelEmpty.Resize += (s, e) => CenterEmpty();
             CenterEmpty();
@@ -115,6 +115,11 @@ namespace Hachimi.User_controls
         }
 
         private void flowBooks_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void flowLayoutEmpty_Paint(object sender, PaintEventArgs e)
         {
 
         }

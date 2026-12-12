@@ -16,10 +16,10 @@ namespace Hachimi.User_controls
             InitializeComponent();
 
             //Filter Labels
-            RoundControl(labelFilter1, 16);
-            RoundControl(labelFilter2, 16);
-            RoundControl(labelFilter3, 16);
-            RoundControl(labelFilter4, 16);
+            RoundControl(labelFilter1, 24);
+            RoundControl(labelFilter2, 24);
+            RoundControl(labelFilter3, 24);
+            RoundControl(labelFilter4, 24);
             RoundControl(buttonBrowse, 8);
 
 
@@ -100,6 +100,16 @@ namespace Hachimi.User_controls
         }
 
         private void button1_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void panelBooksBar_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void label1_Click(object sender, EventArgs e)
         {
 
         }

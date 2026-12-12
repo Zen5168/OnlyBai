@@ -19,7 +19,7 @@ namespace Hachimi.Forms
 
             //Round the corners of controls
             RoundControl(text, 16);
-            RoundControl(flowSideBar, 24);
+            RoundControl(tableLayoutPanel1, 24);
             RoundControl(btnAdd, 32);
             RoundControl(btnProfile, 32);
             RoundControl(btnHome, 32);
@@ -313,5 +313,19 @@ namespace Hachimi.Forms
         {
 
         }
+
+        private void flowSections_Paint_1(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void favoritesView1_Load(object sender, EventArgs e)
+        {
+
+        }
+
+        private void collectionView1_Load_1(object sender, EventArgs e)
+        {
+                    }
     }
 }

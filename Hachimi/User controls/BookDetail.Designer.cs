@@ -97,10 +97,13 @@
             btnAdd.FlatStyle = FlatStyle.Flat;
             btnAdd.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnAdd.ForeColor = SystemColors.ControlLightLight;
+            btnAdd.Image = (Image)resources.GetObject("btnAdd.Image");
+            btnAdd.ImageAlign = ContentAlignment.MiddleLeft;
             btnAdd.Location = new Point(290, 299);
             btnAdd.Margin = new Padding(1);
             btnAdd.Name = "btnAdd";
-            btnAdd.Size = new Size(205, 39);
+            btnAdd.Padding = new Padding(16, 4, 8, 4);
+            btnAdd.Size = new Size(223, 39);
             btnAdd.TabIndex = 7;
             btnAdd.Text = "Add to Collection";
             btnAdd.UseVisualStyleBackColor = false;
@@ -192,7 +195,7 @@
             btnFavorite.Font = new Font("Segoe UI", 8F, FontStyle.Regular, GraphicsUnit.Point, 0);
             btnFavorite.ForeColor = SystemColors.ControlLightLight;
             btnFavorite.Image = (Image)resources.GetObject("btnFavorite.Image");
-            btnFavorite.Location = new Point(508, 299);
+            btnFavorite.Location = new Point(523, 299);
             btnFavorite.Margin = new Padding(1);
             btnFavorite.Name = "btnFavorite";
             btnFavorite.Size = new Size(49, 39);
@@ -209,7 +212,7 @@
             btnBookmark.Font = new Font("Segoe UI", 8F, FontStyle.Regular, GraphicsUnit.Point, 0);
             btnBookmark.ForeColor = SystemColors.ControlLightLight;
             btnBookmark.Image = (Image)resources.GetObject("btnBookmark.Image");
-            btnBookmark.Location = new Point(566, 299);
+            btnBookmark.Location = new Point(583, 299);
             btnBookmark.Margin = new Padding(1);
             btnBookmark.Name = "btnBookmark";
             btnBookmark.Size = new Size(49, 39);

@@ -66,5 +66,10 @@ namespace Hachimi.User_controls
         {
 
         }
+
+        private void picCover_Click(object sender, EventArgs e)
+        {
+
+        }
     }
 }

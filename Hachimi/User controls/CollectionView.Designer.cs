@@ -76,10 +76,10 @@
             labelDescription.Dock = DockStyle.Left;
             labelDescription.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
             labelDescription.ForeColor = SystemColors.Window;
-            labelDescription.Location = new Point(30, 76);
+            labelDescription.Location = new Point(30, 64);
             labelDescription.Name = "labelDescription";
             labelDescription.Padding = new Padding(0, 8, 0, 0);
-            labelDescription.Size = new Size(627, 84);
+            labelDescription.Size = new Size(627, 96);
             labelDescription.TabIndex = 2;
             labelDescription.Text = resources.GetString("labelDescription.Text");
             labelDescription.Click += labelDescription_Click;
@@ -91,7 +91,7 @@
             labelName.ForeColor = SystemColors.Window;
             labelName.Location = new Point(30, 20);
             labelName.Name = "labelName";
-            labelName.Size = new Size(688, 56);
+            labelName.Size = new Size(688, 44);
             labelName.TabIndex = 1;
             labelName.Text = "Collection Name";
             labelName.TextAlign = ContentAlignment.MiddleLeft;
@@ -305,11 +305,11 @@
             // 
             // panelEmpty
             // 
-            panelEmpty.Anchor = AnchorStyles.Top;
             panelEmpty.Controls.Add(flowLayoutEmpty);
-            panelEmpty.Location = new Point(0, 237);
+            panelEmpty.Dock = DockStyle.Fill;
+            panelEmpty.Location = new Point(0, 224);
             panelEmpty.Name = "panelEmpty";
-            panelEmpty.Size = new Size(1000, 463);
+            panelEmpty.Size = new Size(1000, 476);
             panelEmpty.TabIndex = 0;
             panelEmpty.Paint += panelEmpty_Paint;
             // 
@@ -324,6 +324,7 @@
             flowLayoutEmpty.Padding = new Padding(16, 24, 16, 24);
             flowLayoutEmpty.Size = new Size(419, 187);
             flowLayoutEmpty.TabIndex = 10;
+            flowLayoutEmpty.Paint += flowLayoutEmpty_Paint;
             // 
             // labelEmpty
             // 
@@ -367,7 +368,7 @@
             buttonAdd.Margin = new Padding(0, 0, 10, 0);
             buttonAdd.Name = "buttonAdd";
             buttonAdd.Padding = new Padding(16, 4, 0, 4);
-            buttonAdd.Size = new Size(112, 36);
+            buttonAdd.Size = new Size(112, 40);
             buttonAdd.TabIndex = 9;
             buttonAdd.Text = "Add";
             buttonAdd.UseVisualStyleBackColor = false;
