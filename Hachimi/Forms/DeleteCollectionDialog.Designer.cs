@@ -106,8 +106,8 @@
             // 
             // DeleteCollectionDialog
             // 
-            AutoScaleDimensions = new SizeF(7F, 15F);
-            AutoScaleMode = AutoScaleMode.Font;
+            AutoScaleDimensions = new SizeF(96F, 96F);
+            AutoScaleMode = AutoScaleMode.Dpi;
             BackColor = Color.FromArgb(20, 38, 64);
             ClientSize = new Size(387, 177);
             Controls.Add(panelLabel);
