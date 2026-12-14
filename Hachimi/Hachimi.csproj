@@ -15,6 +15,7 @@
     <None Remove="Assets\Icons\add.png" />
     <None Remove="Assets\Icons\bookmark.png" />
     <None Remove="Assets\Icons\bookmarks.png" />
+    <None Remove="Assets\Icons\browse.png" />
     <None Remove="Assets\Icons\close.png" />
     <None Remove="Assets\Icons\collections.png" />
     <None Remove="Assets\Icons\delete.png" />
@@ -38,6 +39,9 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>
     <EmbeddedResource Include="Assets\Icons\bookmarks.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Assets\Icons\browse.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>
     <EmbeddedResource Include="Assets\Icons\close.png">

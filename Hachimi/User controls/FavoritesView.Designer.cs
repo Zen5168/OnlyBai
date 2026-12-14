@@ -29,10 +29,6 @@
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(FavoritesView));
-            panelHeader = new Panel();
-            labelDescription = new Label();
-            labelName = new Label();
-            iconFavorites = new Button();
             panelBooksBar = new Panel();
             panelButton = new Panel();
             tableLayoutPanel1 = new TableLayoutPanel();
@@ -45,70 +41,16 @@
             label2 = new Label();
             label3 = new Label();
             buttonBrowse = new Button();
-            panelHeader.SuspendLayout();
+            iconFavorites = new Button();
+            labelName = new Label();
+            labelDescription = new Label();
+            panelHeader = new Panel();
             panelBooksBar.SuspendLayout();
             tableLayoutPanel1.SuspendLayout();
             panelEmpty.SuspendLayout();
             flowLayoutEmpty.SuspendLayout();
+            panelHeader.SuspendLayout();
             SuspendLayout();
-            // 
-            // panelHeader
-            // 
-            panelHeader.Controls.Add(labelDescription);
-            panelHeader.Controls.Add(labelName);
-            panelHeader.Controls.Add(iconFavorites);
-            panelHeader.Dock = DockStyle.Top;
-            panelHeader.Location = new Point(0, 0);
-            panelHeader.Name = "panelHeader";
-            panelHeader.Padding = new Padding(20, 20, 30, 0);
-            panelHeader.Size = new Size(1000, 97);
-            panelHeader.TabIndex = 1;
-            // 
-            // labelDescription
-            // 
-            labelDescription.Dock = DockStyle.Left;
-            labelDescription.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            labelDescription.ForeColor = SystemColors.Window;
-            labelDescription.Location = new Point(78, 71);
-            labelDescription.Name = "labelDescription";
-            labelDescription.Padding = new Padding(4, 0, 0, 0);
-            labelDescription.Size = new Size(627, 26);
-            labelDescription.TabIndex = 13;
-            labelDescription.Text = "0 favorite entries";
-            // 
-            // labelName
-            // 
-            labelName.Dock = DockStyle.Top;
-            labelName.Font = new Font("Segoe UI Semibold", 20F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            labelName.ForeColor = SystemColors.Window;
-            labelName.Location = new Point(78, 20);
-            labelName.Name = "labelName";
-            labelName.Padding = new Padding(0, 0, 0, 16);
-            labelName.Size = new Size(892, 51);
-            labelName.TabIndex = 12;
-            labelName.Text = "Favorites";
-            labelName.TextAlign = ContentAlignment.MiddleLeft;
-            labelName.UseWaitCursor = true;
-            // 
-            // iconFavorites
-            // 
-            iconFavorites.BackColor = Color.Transparent;
-            iconFavorites.Dock = DockStyle.Left;
-            iconFavorites.Enabled = false;
-            iconFavorites.FlatAppearance.BorderColor = Color.FromArgb(66, 135, 245);
-            iconFavorites.FlatAppearance.BorderSize = 0;
-            iconFavorites.FlatStyle = FlatStyle.Flat;
-            iconFavorites.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            iconFavorites.ForeColor = SystemColors.Control;
-            iconFavorites.Image = (Image)resources.GetObject("iconFavorites.Image");
-            iconFavorites.Location = new Point(20, 20);
-            iconFavorites.Margin = new Padding(0);
-            iconFavorites.Name = "iconFavorites";
-            iconFavorites.Padding = new Padding(0, 0, 0, 40);
-            iconFavorites.Size = new Size(58, 77);
-            iconFavorites.TabIndex = 11;
-            iconFavorites.TextAlign = ContentAlignment.MiddleRight;
-            iconFavorites.UseVisualStyleBackColor = false;
             // 
             // panelBooksBar
             // 
@@ -285,6 +227,65 @@
             buttonBrowse.Text = "Browse Now";
             buttonBrowse.UseVisualStyleBackColor = false;
             // 
+            // iconFavorites
+            // 
+            iconFavorites.BackColor = Color.Transparent;
+            iconFavorites.Dock = DockStyle.Left;
+            iconFavorites.Enabled = false;
+            iconFavorites.FlatAppearance.BorderColor = Color.FromArgb(66, 135, 245);
+            iconFavorites.FlatAppearance.BorderSize = 0;
+            iconFavorites.FlatStyle = FlatStyle.Flat;
+            iconFavorites.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            iconFavorites.ForeColor = SystemColors.Control;
+            iconFavorites.Image = (Image)resources.GetObject("iconFavorites.Image");
+            iconFavorites.Location = new Point(20, 20);
+            iconFavorites.Margin = new Padding(0);
+            iconFavorites.Name = "iconFavorites";
+            iconFavorites.Padding = new Padding(0, 0, 0, 28);
+            iconFavorites.Size = new Size(58, 77);
+            iconFavorites.TabIndex = 11;
+            iconFavorites.TextAlign = ContentAlignment.MiddleRight;
+            iconFavorites.UseVisualStyleBackColor = false;
+            iconFavorites.Click += iconFavorites_Click;
+            // 
+            // labelName
+            // 
+            labelName.Dock = DockStyle.Top;
+            labelName.Font = new Font("Segoe UI Semibold", 20F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            labelName.ForeColor = SystemColors.Window;
+            labelName.Location = new Point(78, 20);
+            labelName.Name = "labelName";
+            labelName.Padding = new Padding(0, 0, 0, 16);
+            labelName.Size = new Size(892, 51);
+            labelName.TabIndex = 12;
+            labelName.Text = "Favorites";
+            labelName.TextAlign = ContentAlignment.MiddleLeft;
+            labelName.UseWaitCursor = true;
+            // 
+            // labelDescription
+            // 
+            labelDescription.Dock = DockStyle.Left;
+            labelDescription.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            labelDescription.ForeColor = SystemColors.Window;
+            labelDescription.Location = new Point(78, 71);
+            labelDescription.Name = "labelDescription";
+            labelDescription.Padding = new Padding(4, 0, 0, 0);
+            labelDescription.Size = new Size(627, 26);
+            labelDescription.TabIndex = 13;
+            labelDescription.Text = "0 favorite entries";
+            // 
+            // panelHeader
+            // 
+            panelHeader.Controls.Add(labelDescription);
+            panelHeader.Controls.Add(labelName);
+            panelHeader.Controls.Add(iconFavorites);
+            panelHeader.Dock = DockStyle.Top;
+            panelHeader.Location = new Point(0, 0);
+            panelHeader.Name = "panelHeader";
+            panelHeader.Padding = new Padding(20, 20, 30, 0);
+            panelHeader.Size = new Size(1000, 97);
+            panelHeader.TabIndex = 1;
+            // 
             // FavoritesView
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
@@ -296,20 +297,15 @@
             Name = "FavoritesView";
             Size = new Size(1000, 700);
             Load += FavoritesView_Load;
-            panelHeader.ResumeLayout(false);
             panelBooksBar.ResumeLayout(false);
             tableLayoutPanel1.ResumeLayout(false);
             panelEmpty.ResumeLayout(false);
             flowLayoutEmpty.ResumeLayout(false);
+            panelHeader.ResumeLayout(false);
             ResumeLayout(false);
         }
 
         #endregion
-
-        private Panel panelHeader;
-        private Label labelDescription;
-        private Label labelName;
-        private Button iconFavorites;
         private Panel panelBooksBar;
         private Panel panelButton;
         private TableLayoutPanel tableLayoutPanel1;
@@ -322,5 +318,9 @@
         private Label label2;
         private Label label3;
         private Button buttonBrowse;
+        private Button iconFavorites;
+        private Label labelName;
+        private Label labelDescription;
+        private Panel panelHeader;
     }
 }
