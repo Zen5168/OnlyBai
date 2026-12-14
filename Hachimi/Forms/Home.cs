@@ -26,18 +26,19 @@ namespace Hachimi.Forms
             RoundControl(btnFavorite, 32);
             RoundControl(btnBookmarks, 32);
             RoundControl(btnCollections, 32);
+            RoundControl(btnBrowse, 32);
             RoundControl(panelSearch, 16);
 
             //Center the search text box within the panel
             panelSearch.Click += (s, e) => text.Focus();
             panelSearch.Resize += (s, e) => CenterSearchText();
 
+            //Add sections with MediaCard controls when the form loads
             Load += (s, e) =>
             {
                 AddSection("Title", 4);
                 AddSection("Title", 4);
             };
-
 
             //Align the top bar elements
             Load += (s, e) =>
@@ -52,9 +53,6 @@ namespace Hachimi.Forms
                 CenterSearch();
                 AlignTopBar();
             };
-
-
-
 
         }
         //Rounds the corners of a control
@@ -93,11 +91,8 @@ namespace Hachimi.Forms
             panelSearch.Left = (panelTop.Width - panelSearch.Width) / 2;
             panelSearch.Top = (panelTop.Height - panelSearch.Height) / 2;
         }
-        private Label[] tabs;
-        private Label selectedTab;
 
-
-        // Adds a section with a title and a specified number of MediaCard controls
+        //Adds a section with a title and a specified number of MediaCard controls
         private void AddSection(string title, int cardCount)
         {
             var lbl = new Label
@@ -118,8 +113,6 @@ namespace Hachimi.Forms
                 Margin = new Padding(0, 0, 0, 10),
                 BackColor = flowSections.BackColor
             };
-
-
 
             for (int i = 0; i < cardCount; i++)
             {
@@ -326,6 +319,16 @@ namespace Hachimi.Forms
 
         private void collectionView1_Load_1(object sender, EventArgs e)
         {
-                    }
+        }
+
+        private void panelSearch_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void browseView1_Load(object sender, EventArgs e)
+        {
+
+        }
     }
 }

@@ -107,7 +107,7 @@
             iconBookmarks.Location = new Point(20, 20);
             iconBookmarks.Margin = new Padding(0);
             iconBookmarks.Name = "iconBookmarks";
-            iconBookmarks.Padding = new Padding(0, 0, 0, 40);
+            iconBookmarks.Padding = new Padding(0, 0, 0, 28);
             iconBookmarks.Size = new Size(58, 77);
             iconBookmarks.TabIndex = 11;
             iconBookmarks.TextAlign = ContentAlignment.MiddleRight;

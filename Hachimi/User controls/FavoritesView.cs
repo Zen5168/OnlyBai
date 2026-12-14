@@ -53,5 +53,25 @@ namespace Hachimi.User_controls
         {
 
         }
+
+        private void iconFavorites_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void labelName_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void panelButton_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
+
+        private void panelBooksBar_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
     }
 }
