@@ -205,7 +205,8 @@
             // SignUp
             // 
             AllowDrop = true;
-            AutoScaleMode = AutoScaleMode.None;
+            AutoScaleDimensions = new SizeF(96F, 96F);
+            AutoScaleMode = AutoScaleMode.Dpi;
             BackColor = Color.FromArgb(11, 23, 48);
             ClientSize = new Size(894, 508);
             Controls.Add(panel1);

@@ -50,16 +50,7 @@ namespace Hachimi.User_controls
         }
         private void RoundControl(Control control, int radius)
         {
-            var path = new GraphicsPath();
-            int diameter = radius * 2;
-
-            path.AddArc(0, 0, diameter, diameter, 180, 90);
-            path.AddArc(control.Width - diameter, 0, diameter, diameter, 270, 90);
-            path.AddArc(control.Width - diameter, control.Height - diameter, diameter, diameter, 0, 90);
-            path.AddArc(0, control.Height - diameter, diameter, diameter, 90, 90);
-            path.CloseFigure();
-
-            control.Region = new Region(path);
+            UiHelper.Round(control, radius);
         }
 
         private void labelTitle_Click(object sender, EventArgs e)
