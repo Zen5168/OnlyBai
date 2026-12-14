@@ -58,16 +58,7 @@ namespace Hachimi.Forms
         //Rounds the corners of a control
         private void RoundControl(Control control, int radius)
         {
-            var path = new GraphicsPath();
-            int diameter = radius * 2;
-
-            path.AddArc(0, 0, diameter, diameter, 180, 90);
-            path.AddArc(control.Width - diameter, 0, diameter, diameter, 270, 90);
-            path.AddArc(control.Width - diameter, control.Height - diameter, diameter, diameter, 0, 90);
-            path.AddArc(0, control.Height - diameter, diameter, diameter, 90, 90);
-            path.CloseFigure();
-
-            control.Region = new Region(path);
+            UiHelper.Round(control, radius);
         }
         //Centers the search text box within the panel
         private void CenterSearchText()
@@ -101,7 +92,7 @@ namespace Hachimi.Forms
                 ForeColor = Color.White,
                 Font = new Font("Segoe UI", 16),
                 AutoSize = true,
-                Margin = new Padding(0, 20, 0, 10)
+                Margin = new Padding(0, LogicalToDeviceUnits(20), 0, LogicalToDeviceUnits(10))
             };
 
             var row = new FlowLayoutPanel
@@ -110,7 +101,7 @@ namespace Hachimi.Forms
                 WrapContents = false,
                 AutoSize = true,
                 AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                Margin = new Padding(0, 0, 0, 10),
+                Margin = new Padding(0, 0, 0, LogicalToDeviceUnits(10)),
                 BackColor = flowSections.BackColor
             };
 

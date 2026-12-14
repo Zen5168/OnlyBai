@@ -107,19 +107,7 @@ namespace Hachimi.Forms
         // Rounds the corners of a control
         private void RoundControl(Control control, int radius)
         {
-            if (control.Width <= 0 || control.Height <= 0) return;
-
-            var path = new GraphicsPath();
-            int diameter = radius * 2;
-
-            path.AddArc(0, 0, diameter, diameter, 180, 90);
-            path.AddArc(control.Width - diameter, 0, diameter, diameter, 270, 90);
-            path.AddArc(control.Width - diameter, control.Height - diameter, diameter, diameter, 0, 90);
-            path.AddArc(0, control.Height - diameter, diameter, diameter, 90, 90);
-            path.CloseFigure();
-
-            control.Region?.Dispose();
-            control.Region = new Region(path);
+            UiHelper.Round(control, radius);
         }
 
         // Shifts the inner controls of a panel vertically once on startup
