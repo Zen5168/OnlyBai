@@ -6,6 +6,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Text;
 using System.Windows.Forms;
+using Hachimi.Services;
 
 namespace Hachimi.Forms
 {
@@ -27,6 +28,8 @@ namespace Hachimi.Forms
             this.FormBorderStyle = FormBorderStyle.FixedSingle;
             this.MinimizeBox = true;
             this.MaximizeBox = true;
+            this.AcceptButton = buttonSignUp;
+            txtUsername.MaxLength = 20;
 
             RoundControl(buttonSignUp, 8);
             CenterInnerControls(16);
@@ -154,8 +157,52 @@ namespace Hachimi.Forms
         {
         }
 
-        private void button1_Click(object sender, EventArgs e)
+        private async void button1_Click(object sender, EventArgs e)
         {
+            string username = txtUsername.Text.Trim();
+            string password = txtPassword.Text;
+
+            string? error = AuthService.ValidateUsername(username);
+            if (error == null && password.Length < AuthService.MinPasswordLength)
+                error = $"Password must be at least {AuthService.MinPasswordLength} characters.";
+            if (error == null && password != textConfirmPassword.Text)
+                error = "Passwords do not match.";
+
+            if (error != null)
+            {
+                ShowError(error);
+                return;
+            }
+
+            SetBusy(true);
+            AuthResult result = await AuthService.Instance.SignUpAsync(username, password);
+            if (IsDisposed) return;
+            SetBusy(false);
+
+            if (result.Success)
+            {
+                // Account created and signed in. Closing ends the login flow; Program opens the main window.
+                Close();
+            }
+            else
+            {
+                ShowError(result.Error ?? "Sign up failed.");
+            }
+        }
+
+        private void SetBusy(bool busy)
+        {
+            buttonSignUp.Enabled = !busy;
+            txtUsername.Enabled = !busy;
+            txtPassword.Enabled = !busy;
+            textConfirmPassword.Enabled = !busy;
+            buttonSignUp.Text = busy ? "Creating account..." : "Create Account";
+            UseWaitCursor = busy;
+        }
+
+        private void ShowError(string message)
+        {
+            MessageBox.Show(this, message, "Hachimi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
 
         private void panel4_Paint(object sender, PaintEventArgs e)

@@ -6,6 +6,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Text;
 using System.Windows.Forms;
+using Hachimi.Services;
 
 namespace Hachimi.Forms
 {
@@ -26,6 +27,7 @@ namespace Hachimi.Forms
             this.FormBorderStyle = FormBorderStyle.FixedSingle;
             this.MinimizeBox = true;
             this.MaximizeBox = true;
+            this.AcceptButton = buttonLogIn;
 
             RoundControl(buttonLogIn, 8);
             CenterInnerControls(16);
@@ -147,9 +149,47 @@ namespace Hachimi.Forms
         {
         }
 
-        private void buttonLogIn_Click(object sender, EventArgs e)
+        private async void buttonLogIn_Click(object sender, EventArgs e)
         {
+            string username = txtUsername.Text.Trim();
+            string password = txtPassword.Text;
 
+            if (username.Length == 0 || password.Length == 0)
+            {
+                ShowError("Enter your username and password.");
+                return;
+            }
+
+            SetBusy(true);
+            AuthResult result = await AuthService.Instance.SignInAsync(username, password);
+            if (IsDisposed) return;
+            SetBusy(false);
+
+            if (result.Success)
+            {
+                // Closing ends the login flow then the progam opens the main window.
+                Close();
+            }
+            else
+            {
+                ShowError(result.Error ?? "Login failed.");
+                txtPassword.Clear();
+                txtPassword.Focus();
+            }
+        }
+
+        private void SetBusy(bool busy)
+        {
+            buttonLogIn.Enabled = !busy;
+            txtUsername.Enabled = !busy;
+            txtPassword.Enabled = !busy;
+            buttonLogIn.Text = busy ? "Logging in..." : "Log In";
+            UseWaitCursor = busy;
+        }
+
+        private void ShowError(string message)
+        {
+            MessageBox.Show(this, message, "Hachimi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 }

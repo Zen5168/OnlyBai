@@ -3,11 +3,7 @@ using System.Runtime.CompilerServices;
 
 namespace Hachimi
 {
-    /// <summary>
-    /// DPI-safe helpers. Radii are given in 96-DPI units and scaled to the
-    /// control's current DPI, and the rounded region is rebuilt whenever the
-    /// control changes size (which also happens on every DPI change).
-    /// </summary>
+ 
     internal static class UiHelper
     {
         private static readonly ConditionalWeakTable<Control, object> _hooked = new();
@@ -35,7 +31,6 @@ namespace Hachimi
 
             Apply();
 
-            // hook once per control; SizeChanged fires on resize AND on DPI change
             if (_hooked.TryGetValue(control, out _)) return;
             _hooked.Add(control, new object());
             control.SizeChanged += (s, e) => Apply();
