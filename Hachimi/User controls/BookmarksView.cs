@@ -91,6 +91,8 @@ namespace Hachimi.User_controls
             flowLayoutEmpty.Visible = empty;
 
             labelDescription.Text = $"{_books.Count} saved {(_books.Count == 1 ? "entry" : "entries")}";
+
+            FeedUi.TraceView($"view=bookmarks books={_books.Count} gridCards={_grid.Controls.Count} gridParented={(panelEmpty.Parent != null)}");
         }
 
         private void RoundControl(Control control, int radius)

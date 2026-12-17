@@ -102,37 +102,48 @@ namespace Hachimi.User_controls
         {
             _book = book;
 
-            LabelTtile.Text = string.IsNullOrEmpty(book.Title) ? "Untitled" : book.Title;
-            LabelTtile.AutoEllipsis = true;
-            LabelTtile.MaximumSize = new Size(900, 0);
-
-            authorName.Text = string.IsNullOrEmpty(book.Author) ? "Unknown" : book.Author;
-            releaseDate.Text = string.IsNullOrEmpty(book.Year) ? "Unknown" : book.Year;
-            status.Text = string.IsNullOrEmpty(book.Status) ? "Unknown" : book.Status;
-
-            SetGenre(labelGenre1, book.Genres, 0);
-            SetGenre(labelGenre2, book.Genres, 1);
-            SetGenre(labelGenre3, book.Genres, 2);
-
-            string description = book.Description?.Replace("<br>", "\n").Replace("<br />", "\n") ?? "";
-            if (description.Length > 520) description = description[..520].TrimEnd() + "...";
-            labelDescription.Text = string.IsNullOrEmpty(description)
-                ? "No description available for this title yet."
-                : description;
+            BindFields();
 
             picCover.Image = null;
             RefreshStateButtons();
 
             try
             {
+                // Cover loading also repairs legacy snapshots against Kitsu,
+                // so rebind afterwards to pick up refreshed title/genres/status.
                 var cover = await MangaDexService.GetCoverAsync(book);
                 if (!IsDisposed && cover != null)
                     picCover.Image = cover;
+
+                BindFields();
             }
             catch
             {
                 // Leave the cover placeholder empty when offline.
             }
+        }
+
+        private void BindFields()
+        {
+            if (_book == null) return;
+
+            LabelTtile.Text = string.IsNullOrEmpty(_book.Title) ? "Untitled" : _book.Title;
+            LabelTtile.AutoEllipsis = true;
+            LabelTtile.MaximumSize = new Size(900, 0);
+
+            authorName.Text = string.IsNullOrEmpty(_book.Author) ? "Unknown" : _book.Author;
+            releaseDate.Text = string.IsNullOrEmpty(_book.Year) ? "Unknown" : _book.Year;
+            status.Text = string.IsNullOrEmpty(_book.Status) ? "Unknown" : _book.Status;
+
+            SetGenre(labelGenre1, _book.Genres, 0);
+            SetGenre(labelGenre2, _book.Genres, 1);
+            SetGenre(labelGenre3, _book.Genres, 2);
+
+            string description = _book.Description?.Replace("<br>", "\n").Replace("<br />", "\n") ?? "";
+            if (description.Length > 520) description = description[..520].TrimEnd() + "...";
+            labelDescription.Text = string.IsNullOrEmpty(description)
+                ? "No description available for this title yet."
+                : description;
         }
 
         private static void SetGenre(Button chip, List<string> genres, int index)

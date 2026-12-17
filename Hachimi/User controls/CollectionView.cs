@@ -115,6 +115,8 @@ namespace Hachimi.User_controls
             flowBooks.ResumeLayout(true);
 
             panelEmpty.Visible = flowBooks.Controls.Count == 0;
+
+            FeedUi.TraceView($"view=collection '{_collection?.Name}' books={_books.Count} gridCards={flowBooks.Controls.Count} gridParented={(Parent != null)}");
         }
 
         private void EditRequestedByUser()
