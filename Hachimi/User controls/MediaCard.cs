@@ -1,31 +1,29 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Drawing.Drawing2D;
-using System.Text;
-using System.Windows.Forms;
-
-namespace Hachimi.User_controls
+﻿namespace Hachimi.User_controls
 {
     public partial class MediaCard : UserControl
     {
         private static readonly Color Normal = Color.FromArgb(11, 23, 48);
         private static readonly Color Hover = Color.FromArgb(30, 50, 85);
 
-        public event EventHandler CardClicked;
+        public event EventHandler? CardClicked;
 
         public MediaCard()
         {
             InitializeComponent();
+
+            picCover.SizeMode = PictureBoxSizeMode.Zoom;
+
             WireEvents(this);
             RoundControl(this, 16);
         }
 
-        public void SetData(Image cover, string title)
+        public void SetData(Image? cover, string title)
         {
+            var previous = picCover.Image;
             picCover.Image = cover;
+            // Dispose only images we replaced that are not freshly assigned.
+            if (previous != null && !ReferenceEquals(previous, cover)) previous.Dispose();
+
             labelTitle.Text = title;
         }
 
@@ -48,6 +46,7 @@ namespace Hachimi.User_controls
             BackColor = on ? Hover : Normal;
             labelTitle.BackColor = BackColor;
         }
+
         private void RoundControl(Control control, int radius)
         {
             UiHelper.Round(control, radius);
@@ -55,12 +54,10 @@ namespace Hachimi.User_controls
 
         private void labelTitle_Click(object sender, EventArgs e)
         {
-
         }
 
         private void picCover_Click(object sender, EventArgs e)
         {
-
         }
     }
 }
