@@ -8,6 +8,8 @@ namespace Hachimi.Forms
     {
         private readonly BookDetail _bookDetail = new();
         private bool _searching = false;
+        private int _refreshStep = 0;
+        private readonly ToolTip _tips = new();
 
         public Browse()
         {
@@ -45,6 +47,18 @@ namespace Hachimi.Forms
             //Center the search text box within the panel
             panelSearch.Click += (s, e) => text.Focus();
             panelSearch.Resize += (s, e) => CenterSearchText();
+
+            // Tall feeds must scroll their full preferred extent, not just the docked height.
+            panelContent.AutoSizeMode = AutoSizeMode.GrowOnly;
+            panelContent.AutoScroll = true;
+            flowSections.AutoScroll = true;
+            flowSections.WrapContents = false;
+            flowSections.AutoSize = false;
+
+            // The search-icon button doubles as the refresh trigger for the whole feed.
+            btnSearch.Enabled = true;
+            _tips.SetToolTip(btnSearch, "Refresh contents");
+            btnSearch.Click += (s, e) => _ = RefreshFeedAsync();
 
             // Highlight the search field while it holds focus.
             text.Enter += (s, e) => SetSearchFocus(true);
@@ -93,6 +107,24 @@ namespace Hachimi.Forms
 
         private async Task LoadFeedAsync()
         {
+            await LoadFeedAsync(0);
+        }
+
+        /// <summary>
+        /// Rebuilds the whole feed from a rotated slice of MangaDex content so every
+        /// refresh shows a different set of titles and genre sections.
+        /// </summary>
+        private async Task RefreshFeedAsync()
+        {
+            _refreshStep++;
+            ShowFeed();
+            await LoadFeedAsync(_refreshStep);
+        }
+
+        private async Task LoadFeedAsync(int step)
+        {
+            int offset = step * 10;
+
             flowSections.Controls.Clear();
             flowSections.Controls.Add(new Label
             {
@@ -103,8 +135,8 @@ namespace Hachimi.Forms
                 Margin = new Padding(0, 40, 0, 0)
             });
 
-            var popular = await MangaDexService.GetPopularAsync(10);
-            var latest = await MangaDexService.GetLatestAsync(10);
+            var popular = await MangaDexService.GetPopularAsync(10, offset);
+            var latest = await MangaDexService.GetLatestAsync(10, offset);
 
             flowSections.Controls.Clear();
 
@@ -284,7 +316,7 @@ namespace Hachimi.Forms
 
         private void btnBrowse_Click(object sender, EventArgs e)
         {
-            _ = LoadFeedAsync();
+            _ = RefreshFeedAsync();
         }
 
         private void btnFavorite_Click(object sender, EventArgs e)
