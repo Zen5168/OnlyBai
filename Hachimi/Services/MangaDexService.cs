@@ -19,6 +19,15 @@ namespace Hachimi.Services
         private static readonly Dictionary<string, byte[]> MemoryCache = new();
         private static readonly SemaphoreSlim DownloadGate = new(6);
         private static readonly SemaphoreSlim ApiGate = new(2);
+        private static string _clearanceCookies = "";
+        private static string _solvedUserAgent = "";
+
+        /// <summary>Called by CloudflareSolver once it has the cf_clearance cookie.</summary>
+        public static void ApplyClearanceCookies(string cookieHeader, string userAgent)
+        {
+            _clearanceCookies = cookieHeader;
+            _solvedUserAgent = userAgent;
+        }
         private static readonly string CoverDir =
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Hachimi", "covers");
 
@@ -327,6 +336,10 @@ namespace Hachimi.Services
             if (bytes == null || bytes.Length == 0) return null;
             MemoryCache[key] = bytes;
 
+            // Detect a challenge page delivered as a "cover image".
+            if (bytes.Length < 4096 && bytes.Length > 0 && bytes[0] == (byte)'<')
+                return null; // not an image
+
             var ms = new MemoryStream(bytes);
             try
             {
@@ -429,10 +442,17 @@ namespace Hachimi.Services
 
         private static async Task<JsonDocument> FetchDocumentAsync(string url)
         {
-            using var stream = await Http.GetStreamAsync(url);
-            using var buffered = new MemoryStream();
-            await stream.CopyToAsync(buffered);
-            byte[] bytes = buffered.ToArray();
+            using var req = new HttpRequestMessage(HttpMethod.Get, url);
+
+            // Inject Cloudflare clearance cookies when available.
+            if (!string.IsNullOrEmpty(_clearanceCookies))
+                req.Headers.TryAddWithoutValidation("Cookie", _clearanceCookies);
+            if (!string.IsNullOrEmpty(_solvedUserAgent))
+                req.Headers.TryAddWithoutValidation("User-Agent", _solvedUserAgent);
+            req.Headers.TryAddWithoutValidation("Referer", "https://mangadex.org/");
+
+            using var response = await Http.SendAsync(req);
+            var bytes = await response.Content.ReadAsByteArrayAsync();
 
             // MangaDex answers bot challenges with HTTP 200 + HTML. Detect that
             // before JSON parsing so callers see an API-block, not empty data.
