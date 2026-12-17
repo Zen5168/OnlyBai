@@ -223,6 +223,14 @@ namespace Hachimi.Services
         // No-op — Kitsu doesn't need cookie injection.
         public static void ApplyClearanceCookies(string c, string u) { }
 
+        /// <summary>Stable web URL for reading the title on Kitsu.</summary>
+        public static string WebLink(BookInfo book)
+        {
+            return string.IsNullOrEmpty(book.UrlSlug)
+                ? $"https://kitsu.io/search?query={Uri.EscapeDataString(book.Title)}"
+                : $"https://kitsu.io/manga/{book.UrlSlug}";
+        }
+
         // ── statistics (ratings) ──────────────────────────────────────────────
 
         public static async Task<Dictionary<string, double>> GetRatingsAsync(IEnumerable<string> ids)
@@ -287,6 +295,7 @@ namespace Hachimi.Services
 
             book.Description = a.TryGetProperty("synopsis", out var syn) ? (syn.GetString() ?? "") : "";
             book.Status = a.TryGetProperty("status", out var st) ? (st.GetString() ?? "") : "";
+            book.UrlSlug = a.TryGetProperty("slug", out var sl) ? (sl.GetString() ?? "") : "";
 
             if (a.TryGetProperty("startDate", out var sd))
             {
