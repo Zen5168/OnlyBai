@@ -108,6 +108,16 @@ namespace Hachimi.Services
 
         public static async Task<Image?> GetCoverAsync(BookInfo book)
         {
+            // Legacy snapshots (saved during the MangaDex era) carry a relative
+            // cover filename instead of a full URL. Repair them against Kitsu so
+            // stored entries keep rendering; ids stay untouched so references
+            // held by favorites/bookmarks/collections/progress remain valid.
+            if (!IsHttpUrl(book.CoverFileName))
+            {
+                await RepairSnapshotAsync(book);
+                if (!IsHttpUrl(book.CoverFileName)) return null;
+            }
+
             if (string.IsNullOrEmpty(book.CoverFileName)) return null;
 
             string key = book.MangaId;
@@ -120,8 +130,14 @@ namespace Hachimi.Services
                 try
                 {
                     var b = await File.ReadAllBytesAsync(diskPath);
-                    _coverCache[key] = b;
-                    return DecodeImage(b);
+                    if (LooksLikeImage(b))
+                    {
+                        _coverCache[key] = b;
+                        return DecodeImage(b);
+                    }
+                    // Poisoned cache entry (e.g. a bot-wall HTML page saved as
+                    // bytes during the blocked era): discard and re-download.
+                    try { File.Delete(diskPath); } catch { }
                 }
                 catch { }
             }
@@ -130,7 +146,7 @@ namespace Hachimi.Services
             try
             {
                 var bytes = await Http.GetByteArrayAsync(book.CoverFileName);
-                if (bytes == null || bytes.Length < 512 || bytes[0] == (byte)'<') return null;
+                if (!LooksLikeImage(bytes)) return null;
                 Directory.CreateDirectory(_coverDir);
                 try { await File.WriteAllBytesAsync(diskPath, bytes); } catch { }
                 _coverCache[key] = bytes;
@@ -140,10 +156,71 @@ namespace Hachimi.Services
             finally { _dl.Release(); }
         }
 
+        /// <summary>
+        /// Real image bytes only: sane minimum length plus a known image-format
+        /// magic prefix (JPEG/PNG/GIF/BMP/WebP). HTML challenge bodies fail here.
+        /// </summary>
+        private static bool LooksLikeImage(byte[] bytes)
+        {
+            if (bytes == null || bytes.Length < 512) return false;
+
+            if (bytes[0] == 0xFF && bytes[1] == 0xD8) return true; // JPEG
+            if (bytes[0] == 0x89 && bytes[1] == 0x50) return true; // PNG
+            if (bytes[0] == (byte)'G' && bytes[1] == (byte)'I') return true; // GIF
+            if (bytes[0] == (byte)'B' && bytes[1] == (byte)'M') return true; // BMP
+            if (bytes.Length > 12 && bytes[0] == (byte)'R' && bytes[1] == (byte)'I' && bytes[2] == (byte)'F' && bytes[8] == (byte)'W') return true; // WebP
+            return false;
+        }
+
         private static Image? DecodeImage(byte[] bytes)
         {
             try { return new Bitmap(new MemoryStream(bytes)); }
             catch { return null; }
+        }
+
+        private static bool IsHttpUrl(string? value)
+            => !string.IsNullOrEmpty(value) &&
+               value.StartsWith("http", StringComparison.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// Re-matches a stored snapshot against the Kitsu catalog by title and copies
+        /// the fresh fields (cover URL, slug, genres, status, ...) back onto the
+        /// snapshot, which is then re-persisted. MangaId is deliberately preserved.
+        /// </summary>
+        public static async Task RepairSnapshotAsync(BookInfo book)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(book.Title)) return;
+
+                var matches = await SearchAsync(book.Title, 5);
+                var exact = matches.FirstOrDefault(m =>
+                        string.Equals(m.Title?.Trim(), book.Title.Trim(), StringComparison.OrdinalIgnoreCase));
+                var match = exact ?? matches.FirstOrDefault();
+
+                if (match == null || string.IsNullOrEmpty(match.MangaId)) return;
+
+                // Only an exact-title hit may replace the stored title; the fuzzy
+                // fallback refreshes catalog fields but never renames the entry,
+                // so a near-miss search cannot attach a different manga's cover
+                // and title pair to the saved snapshot.
+                if (exact != null)
+                    book.Title = match.Title;
+
+                book.Description = match.Description;
+                book.CoverFileName = match.CoverFileName;
+                book.Author = match.Author;
+                book.Year = match.Year;
+                book.Status = match.Status;
+                book.UrlSlug = match.UrlSlug;
+                book.Genres = match.Genres;
+
+                AppStore.SaveBook(book);
+            }
+            catch
+            {
+                // Repair is best-effort; the card simply stays without a cover.
+            }
         }
 
         public static async Task PrefetchCoversAsync()

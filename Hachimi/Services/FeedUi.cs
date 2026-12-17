@@ -8,6 +8,21 @@ namespace Hachimi.Services
     {
         private static readonly ToolTip CardTips = new();
 
+        /// <summary>Diagnostic trail for cover loads on stored-tab cards; written
+        /// under %AppData%\Hachimi\covertrace.log so real-app behavior is observable.</summary>
+        private static void Trace(string line)
+        {
+            try
+            {
+                var path = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                    "Hachimi", "covertrace.log");
+                File.AppendAllText(path,
+                    $"{DateTime.Now:HH:mm:ss.fff} {line}{Environment.NewLine}");
+            }
+            catch { /* tracing must never break the UI */ }
+        }
+
         /// <summary>Creates a card for the book and starts loading its cover asynchronously.</summary>
         public static MediaCard CreateCard(BookInfo book, Action<BookInfo> open)
         {
@@ -40,17 +55,49 @@ namespace Hachimi.Services
         {
             try
             {
+                Trace($"start id={book.MangaId} title='{book.Title}' cover={(string.IsNullOrEmpty(book.CoverFileName) ? "none" : book.CoverFileName)}");
                 var image = await MangaDexService.GetCoverAsync(book);
-                if (image != null && !card.IsDisposed && card.Parent != null)
-                    card.SetData(image, book.Title);
-                else
-                    image?.Dispose();
+                Trace($"loaded id={book.MangaId} image={(image == null ? "NULL" : $"{image.Width}x{image.Height}")} disposed={card.IsDisposed} parent={(card.Parent == null ? "NULL" : card.Parent.GetType().Name)}");
+                if (image == null || card.IsDisposed) { image?.Dispose(); return; }
+
+                // Assign on the UI thread regardless of which thread the await
+                // resumed on: stored-tab covers previously raced here and the
+                // assignment could be lost when the continuation left the UI context.
+                void Apply()
+                {
+                    try
+                    {
+                        if (card.IsDisposed)
+                        {
+                            image.Dispose();
+                            Trace($"disposed-skip id={book.MangaId}");
+                            return;
+                        }
+
+                        // Assign even while the card is momentarily parentless:
+                        // a PictureBox keeps its Image once the card is attached,
+                        // so transient reload churn can no longer drop a cover.
+                        card.SetData(image, book.Title);
+                        Trace($"assigned id={book.MangaId} parent={(card.Parent == null ? "orphan" : card.Parent.GetType().Name)}");
+                    }
+                    catch (Exception ex)
+                    {
+                        image.Dispose();
+                        Trace($"assign-failed id={book.MangaId} :: {ex.GetType().Name}: {ex.Message}");
+                    }
+                }
+
+                if (card.InvokeRequired) card.BeginInvoke(Apply);
+                else Apply();
             }
-            catch
+            catch (Exception ex)
             {
-                // Offline or throttled: the card keeps its title-only placeholder.
+                Trace($"outer-failed id={book.MangaId} :: {ex.GetType().Name}: {ex.Message}");
             }
         }
+
+        /// <summary>Per-view rebuild trace used by the stored tabs.</summary>
+        public static void TraceView(string line) => Trace(line);
 
         /// <summary>Appends a titled horizontal row of cards to a top-down feed panel.</summary>
         public static void AddSection(FlowLayoutPanel flow, string title, IReadOnlyList<BookInfo> books, Action<BookInfo> open)
