@@ -11,7 +11,9 @@ namespace Hachimi.Forms
             // To customize application configuration such as set high DPI settings or default font,
             // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
-            Application.Run(new LogIn());
+
+            // Resume a remembered session when present; otherwise show the auth screen.
+            Application.Run(Hachimi.Services.AppStore.ResumeSession() ? new Home() : new LogIn());
         }
     }
 }

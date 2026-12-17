@@ -7,11 +7,30 @@
 
         public event EventHandler? CardClicked;
 
+        private readonly Label _progressBadge = new()
+        {
+            Text = "",
+            Visible = false,
+            AutoSize = false,
+            Size = new Size(84, 20),
+            BackColor = Color.FromArgb(66, 135, 245),
+            ForeColor = SystemColors.ControlLightLight,
+            Font = new Font("Segoe UI", 8F, FontStyle.Bold),
+            TextAlign = ContentAlignment.MiddleCenter,
+            Location = new Point(8, 8)
+        };
+
         public MediaCard()
         {
             InitializeComponent();
 
             picCover.SizeMode = PictureBoxSizeMode.Zoom;
+            // Skeleton: until the cover streams in, the image area shows a
+            // slightly lighter tile so the layout reads as "loading", not broken.
+            picCover.BackColor = Color.FromArgb(18, 35, 63);
+
+            Controls.Add(_progressBadge);
+            _progressBadge.BringToFront();
 
             WireEvents(this);
             RoundControl(this, 16);
@@ -25,6 +44,13 @@
             if (previous != null && !ReferenceEquals(previous, cover)) previous.Dispose();
 
             labelTitle.Text = title;
+        }
+
+        /// <summary>Shows a "last read" badge on the card; pass null to clear it.</summary>
+        public void SetProgress(string? chapterLabel)
+        {
+            _progressBadge.Visible = !string.IsNullOrEmpty(chapterLabel);
+            _progressBadge.Text = chapterLabel ?? "";
         }
 
         // Child controls swallow mouse events, so hook every one of them

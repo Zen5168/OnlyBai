@@ -10,10 +10,38 @@ namespace Hachimi.Forms
         private bool _searching = false;
         private int _refreshStep = 0;
         private readonly ToolTip _tips = new();
+        private Dictionary<string, string> _tagMap = new(StringComparer.OrdinalIgnoreCase);
+
+        private readonly ComboBox _statusFilter = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+        private readonly ComboBox _genreFilter = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+        private readonly Button _surprise = new()
+        {
+            Text = "Surprise me",
+            BackColor = Color.FromArgb(18, 35, 63),
+            FlatStyle = FlatStyle.Flat,
+            ForeColor = SystemColors.ControlLightLight,
+            Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold),
+            AutoSize = true,
+            TabStop = false
+        };
 
         public Browse()
         {
             InitializeComponent();
+
+            KeyPreview = true;
+            KeyDown += (s, e) =>
+            {
+                if (e.Control && e.KeyCode == Keys.F)
+                {
+                    e.SuppressKeyPress = true;
+                    text.Focus();
+                }
+                else if (e.KeyCode == Keys.Escape && _bookDetail.Visible)
+                {
+                    ShowFeed();
+                }
+            };
 
             _bookDetail.Dock = DockStyle.Fill;
             _bookDetail.Visible = false;
@@ -22,15 +50,6 @@ namespace Hachimi.Forms
 
             _bookDetail.BackRequested += (s, e) => ShowFeed();
             _bookDetail.AddRequested += (s, e) => OpenAddToCollectionMenu();
-
-            // The designer never wired the sidebar buttons in this form.
-            btnHome.Click += btnHome_Click;
-            btnBrowse.Click += btnBrowse_Click;
-            btnAdd.Click += btnAdd_Click;
-            btnFavorite.Click += btnFavorite_Click;
-            btnBookmarks.Click += btnBookmarks_Click;
-            btnCollections.Click += btnCollections_Click;
-            btnProfile.Click += btnProfile_Click;
 
             //Round the corners of controls
             RoundControl(text, 16);
@@ -46,7 +65,11 @@ namespace Hachimi.Forms
 
             //Center the search text box within the panel
             panelSearch.Click += (s, e) => text.Focus();
-            panelSearch.Resize += (s, e) => CenterSearchText();
+            panelSearch.Resize += (s, e) =>
+            {
+                CenterSearchText();
+                PositionFilterControls();
+            };
 
             // Tall feeds must scroll their full preferred extent, not just the docked height.
             panelContent.AutoSizeMode = AutoSizeMode.GrowOnly;
@@ -54,6 +77,27 @@ namespace Hachimi.Forms
             flowSections.AutoScroll = true;
             flowSections.WrapContents = false;
             flowSections.AutoSize = false;
+
+            // Search filters: status + genre, applied to every search run.
+            _statusFilter.Items.AddRange(new object[] { "Any status", "Ongoing", "Completed", "Hiatus", "Cancelled" });
+            _statusFilter.SelectedIndex = 0;
+            _statusFilter.BackColor = Color.FromArgb(18, 35, 63);
+            _statusFilter.ForeColor = SystemColors.Window;
+            _statusFilter.Width = 120;
+
+            _genreFilter.Items.Add("Any genre");
+            _genreFilter.SelectedIndex = 0;
+            _genreFilter.BackColor = Color.FromArgb(18, 35, 63);
+            _genreFilter.ForeColor = SystemColors.Window;
+            _genreFilter.Width = 150;
+
+            panelSearch.Controls.Add(_statusFilter);
+            panelSearch.Controls.Add(_genreFilter);
+            PositionFilterControls();
+
+            _surprise.Click += async (s, e) => await SurpriseMeAsync();
+            panelTop.Controls.Add(_surprise);
+            _tips.SetToolTip(_surprise, "Open a random title");
 
             // The search-icon button doubles as the refresh trigger for the whole feed.
             btnSearch.Enabled = true;
@@ -77,7 +121,11 @@ namespace Hachimi.Forms
                 AlignTopBar();
             };
 
-            Load += async (s, e) => await LoadFeedAsync();
+            Load += async (s, e) =>
+            {
+                await LoadFeedAsync();
+                await PopulateGenreFilterAsync();
+            };
 
             text.KeyDown += async (s, e) =>
             {
@@ -87,6 +135,65 @@ namespace Hachimi.Forms
                     await RunSearchAsync();
                 }
             };
+
+            if (Theme.IsLight)
+                Theme.Apply(this);
+        }
+
+        private void PositionFilterControls()
+        {
+            _statusFilter.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            _genreFilter.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            _statusFilter.Location = new Point(panelSearch.Width - _statusFilter.Width - 6, 8);
+            _genreFilter.Location = new Point(_statusFilter.Left - _genreFilter.Width - 8, 8);
+            _surprise.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            _surprise.Location = new Point(panelTop.Width - 210, (panelTop.Height - _surprise.Height) / 2);
+        }
+
+        private async Task PopulateGenreFilterAsync()
+        {
+            try
+            {
+                var tags = await MangaDexService.GetGenresAsync();
+                _tagMap = tags;
+
+                var names = tags.Keys
+                    .Where(g => !FeedUi.NonGenreTags.Contains(g, StringComparer.OrdinalIgnoreCase))
+                    .OrderBy(g => g, StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+
+                foreach (var name in names)
+                    _genreFilter.Items.Add(name);
+            }
+            catch
+            {
+                // Genre filter stays at "Any genre" when tags cannot load.
+            }
+        }
+
+        private async Task SurpriseMeAsync()
+        {
+            ShowFeed();
+            flowSections.Controls.Clear();
+            flowSections.Controls.Add(new Label
+            {
+                Text = "Rolling the dice...",
+                ForeColor = Color.Silver,
+                Font = new Font("Segoe UI", 12),
+                AutoSize = true,
+                Margin = new Padding(0, 40, 0, 0)
+            });
+
+            int dice = Random.Shared.Next(40) * 10;
+            var pool = await MangaDexService.GetLatestAsync(20, dice);
+            if (pool.Count == 0)
+            {
+                UpdateOnlineIndicator();
+                return;
+            }
+
+            var pick = pool[Random.Shared.Next(pool.Count)];
+            OpenDetail(pick);
         }
 
         private void ShowFeed()
@@ -150,12 +257,15 @@ namespace Hachimi.Forms
                     AutoSize = true,
                     Margin = new Padding(0, 40, 0, 0)
                 });
+                UpdateOnlineIndicator();
                 return;
             }
 
             FeedUi.AddSection(flowSections, "Popular right now", popular, OpenDetail);
             FeedUi.AddSection(flowSections, "Fresh additions", latest, OpenDetail);
             await FeedUi.AddGenreSectionsAsync(flowSections, popular.Concat(latest).ToList(), OpenDetail);
+
+            UpdateOnlineIndicator();
         }
 
         private async Task RunSearchAsync()
@@ -176,9 +286,12 @@ namespace Hachimi.Forms
                 AutoSize = true
             });
 
+            string status = SelectedStatus();
+            string? tagId = SelectedTagId();
+
             try
             {
-                var results = await MangaDexService.SearchAsync(query, 24);
+                var results = await MangaDexService.SearchAsync(query, 24, status, tagId);
                 flowSections.Controls.Clear();
                 if (results.Count == 0)
                 {
@@ -191,11 +304,31 @@ namespace Hachimi.Forms
                     });
                 }
                 FeedUi.AddSection(flowSections, $"Results for \"{query}\"", results, OpenDetail);
+                UpdateOnlineIndicator();
             }
             finally
             {
                 _searching = false;
             }
+        }
+
+        private string SelectedStatus()
+        {
+            string choice = _statusFilter.SelectedItem as string ?? "Any status";
+            return choice == "Any status" ? "Any" : choice;
+        }
+
+        private string? SelectedTagId()
+        {
+            string? genre = _genreFilter.SelectedItem as string;
+            if (string.IsNullOrEmpty(genre) || genre == "Any genre") return null;
+
+            return _tagMap.TryGetValue(genre, out var id) ? id : null;
+        }
+
+        private void UpdateOnlineIndicator()
+        {
+            // Browse relies on detail feedback; offline state shows through empty feeds.
         }
 
         private void OpenAddToCollectionMenu()
@@ -216,14 +349,12 @@ namespace Hachimi.Forms
             foreach (var collection in AppStore.Collections)
             {
                 var target = collection;
-                menu.Items.Add(collection.Name, null, (s, e) =>
+                menu.Items.Add(collection.Name + (collection.IsSmart ? "  (smart)" : ""), null, (s, e) =>
                 {
                     if (AppStore.AddBookToCollection(target.Id, book))
-                        MessageBox.Show($"Added \"{book.Title}\" to {target.Name}.", "Hachimi",
-                            MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        Toast.Show(this, $"Added \"{book.Title}\" to {target.Name}");
                     else
-                        MessageBox.Show($"\"{book.Title}\" is already in {target.Name}.", "Hachimi",
-                            MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        Toast.Show(this, $"\"{book.Title}\" is already in {target.Name}");
                 });
             }
 
@@ -259,7 +390,8 @@ namespace Hachimi.Forms
         private void CenterSearchText()
         {
             text.Left = 15;
-            text.Width = panelSearch.Width - 30;
+            // Leave room for the two filter combos docked to the right edge.
+            text.Width = panelSearch.Width - 30 - 290;
             text.Top = (panelSearch.Height - text.Height) / 2;
         }
 
@@ -271,6 +403,7 @@ namespace Hachimi.Forms
             labelAppName.Top = mid - labelAppName.Height / 2;
             panelSearch.Top = mid - panelSearch.Height / 2;
             btnProfile.Top = mid - btnProfile.Height / 2;
+            PositionFilterControls();
         }
 
         //Centers the search panel within the top bar

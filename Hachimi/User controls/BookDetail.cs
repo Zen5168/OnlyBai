@@ -28,6 +28,17 @@ namespace Hachimi.User_controls
         private readonly System.Windows.Forms.Timer _feedbackTimer = new() { Interval = 1600 };
         private readonly ToolTip _tips = new();
 
+        private readonly Button _btnRead = new()
+        {
+            Text = "Read",
+            BackColor = Color.FromArgb(66, 135, 245),
+            FlatStyle = FlatStyle.Flat,
+            ForeColor = SystemColors.ControlLightLight,
+            Font = new Font("Segoe UI Semibold", 10F, FontStyle.Bold),
+            Size = new Size(90, 39),
+            TabStop = false
+        };
+
         private readonly Button _btnBack = new()
         {
             Text = "<  Back",
@@ -63,6 +74,14 @@ namespace Hachimi.User_controls
             // Favorite / bookmark buttons were never wired in the designer.
             btnFavorite.Click += (s, e) => ToggleFavorite();
             btnBookmark.Click += (s, e) => ToggleBookmark();
+
+            // Shift the state buttons right to make room for a Read launcher.
+            btnFavorite.Location = new Point(623, btnAdd.Top);
+            btnBookmark.Location = new Point(683, btnAdd.Top);
+            panelBanner.Controls.Add(_btnRead);
+            _btnRead.Location = new Point(523, btnAdd.Top);
+            _btnRead.BringToFront();
+            _btnRead.Click += (s, e) => OpenReader();
 
             panelBanner.Controls.Add(_feedback);
             _feedback.BringToFront();
@@ -144,6 +163,20 @@ namespace Hachimi.User_controls
             _feedback.Visible = true;
             _feedbackTimer.Stop();
             _feedbackTimer.Start();
+            Hachimi.Forms.Toast.Show(FindForm(), message);
+        }
+
+        private void OpenReader()
+        {
+            if (_book == null) return;
+            AppStore.SaveBook(_book);
+            var reader = new Hachimi.Forms.ReaderForm(_book);
+            reader.FormClosed += (s, e) =>
+            {
+                // Progress may have changed while reading: refresh the badge states.
+                RefreshStateButtons();
+            };
+            reader.Show(FindForm());
         }
 
         private void ToggleFavorite()

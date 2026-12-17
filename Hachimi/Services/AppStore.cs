@@ -6,9 +6,9 @@ using Hachimi.Models;
 namespace Hachimi.Services
 {
     /// <summary>
-    /// Local persistence for accounts, collections, favorites and bookmarks.
-    /// Data lives in %AppData%\Hachimi\data.json. Book snapshots coming from the
-    /// MangaDex API are cached alongside so saved views can render offline.
+    /// Local persistence for accounts, collections, favorites, bookmarks and reading
+    /// progress. Data lives in %AppData%\Hachimi\data.json. Book snapshots coming from
+    /// the MangaDex API are cached alongside so saved views can render offline.
     /// </summary>
     public static class AppStore
     {
@@ -49,7 +49,7 @@ namespace Hachimi.Services
             }
         }
 
-        // ---------- accounts ----------
+        // ---------- accounts / session ----------
 
         private static string Hash(string salt, string password)
         {
@@ -89,6 +89,39 @@ namespace Hachimi.Services
             return true;
         }
 
+        /// <summary>Stores or clears the remembered-login session for this machine.</summary>
+        public static void SetSession(string username, bool remember)
+        {
+            Data.LastUser = remember ? username.Trim() : "";
+            Save();
+        }
+
+        public static bool HasSession =>
+            !string.IsNullOrEmpty(Data.LastUser) &&
+            Data.Users.Any(u => u.Username.Equals(Data.LastUser, StringComparison.OrdinalIgnoreCase));
+
+        /// <summary>Resumes the remembered account, if any. Returns false when none exists.</summary>
+        public static bool ResumeSession()
+        {
+            if (!HasSession) return false;
+            CurrentUser = Data.Users.First(u => u.Username.Equals(Data.LastUser, StringComparison.OrdinalIgnoreCase));
+            return true;
+        }
+
+        public static void ClearSession()
+        {
+            Data.LastUser = "";
+            Save();
+        }
+
+        // ---------- theme ----------
+
+        public static bool ThemeLight
+        {
+            get => Data.ThemeLight;
+            set { Data.ThemeLight = value; Save(); }
+        }
+
         // ---------- book snapshots ----------
 
         public static void SaveBook(BookInfo book)
@@ -101,6 +134,33 @@ namespace Hachimi.Services
         public static BookInfo? GetBook(string mangaId)
             => Data.BookCache.TryGetValue(mangaId, out var book) ? book : null;
 
+        // ---------- reading progress ----------
+
+        public static void SaveProgress(string mangaId, string chapterId, string chapterLabel, int page)
+        {
+            if (string.IsNullOrEmpty(mangaId)) return;
+            Data.ReadingProgress[mangaId] = new ReadingProgressEntry
+            {
+                MangaId = mangaId,
+                ChapterId = chapterId,
+                ChapterLabel = chapterLabel,
+                Page = page,
+                UpdatedAt = DateTime.UtcNow
+            };
+            Save();
+        }
+
+        public static ReadingProgressEntry? GetProgress(string mangaId)
+            => Data.ReadingProgress.TryGetValue(mangaId, out var entry) ? entry : null;
+
+        /// <summary>Most recently read titles, newest first.</summary>
+        public static List<string> RecentReadingIds(int count)
+            => Data.ReadingProgress.Values
+                .OrderByDescending(p => p.UpdatedAt)
+                .Take(count)
+                .Select(p => p.MangaId)
+                .ToList();
+
         // ---------- collections ----------
 
         public static IReadOnlyList<CollectionItem> Collections => Data.Collections;
@@ -111,6 +171,14 @@ namespace Hachimi.Services
             Data.Collections.Add(item);
             Save();
             return item;
+        }
+
+        public static void SetCollectionRule(CollectionItem item, bool isSmart, string genre, string status)
+        {
+            item.IsSmart = isSmart;
+            item.RuleGenre = genre ?? "";
+            item.RuleStatus = status ?? "";
+            Save();
         }
 
         public static void UpdateCollection(string id, string name, string description)
@@ -179,5 +247,43 @@ namespace Hachimi.Services
 
         public static List<BookInfo> BookmarkBooks()
             => Data.BookmarkIds.Select(GetBook).Where(b => b != null).Cast<BookInfo>().ToList();
+
+        // ---------- library import / export ----------
+
+        public static void Export(string path)
+        {
+            File.WriteAllText(path, JsonSerializer.Serialize(Data, new JsonSerializerOptions { WriteIndented = true }));
+        }
+
+        /// <summary>Merges a previously exported library file into the current one.</summary>
+        public static (int users, int collections, int books) Import(string path)
+        {
+            var imported = JsonSerializer.Deserialize<AppData>(File.ReadAllText(path)) ?? new AppData();
+
+            foreach (var user in imported.Users)
+            {
+                if (!Data.Users.Any(u => u.Username.Equals(user.Username, StringComparison.OrdinalIgnoreCase)))
+                    Data.Users.Add(user);
+            }
+
+            foreach (var collection in imported.Collections)
+            {
+                var existing = Data.Collections.FirstOrDefault(c => c.Id == collection.Id);
+                if (existing == null) Data.Collections.Add(collection);
+                else existing.BookIds = existing.BookIds.Union(collection.BookIds).ToList();
+            }
+
+            Data.FavoriteIds = Data.FavoriteIds.Union(imported.FavoriteIds).ToList();
+            Data.BookmarkIds = Data.BookmarkIds.Union(imported.BookmarkIds).ToList();
+
+            foreach (var pair in imported.BookCache)
+                Data.BookCache.TryAdd(pair.Key, pair.Value);
+
+            foreach (var pair in imported.ReadingProgress)
+                Data.ReadingProgress.TryAdd(pair.Key, pair.Value);
+
+            Save();
+            return (imported.Users.Count, imported.Collections.Count, imported.BookCache.Count);
+        }
     }
 }
