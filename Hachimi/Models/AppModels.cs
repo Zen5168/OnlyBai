@@ -10,6 +10,7 @@ namespace Hachimi.Models
         public string Author { get; set; } = "";
         public string Year { get; set; } = "";
         public string Status { get; set; } = "";
+        public string UrlSlug { get; set; } = "";
         public List<string> Genres { get; set; } = new();
     }
 

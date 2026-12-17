@@ -54,5 +54,8 @@ namespace Hachimi.Services
 
         public static Task<Image?> GetPageImageAsync(string a, string b, string c)
             => KitsuService.GetPageImageAsync(a, b, c);
+
+        public static string WebLink(BookInfo book)
+            => KitsuService.WebLink(book);
     }
 }
