@@ -21,6 +21,17 @@ namespace Hachimi.Forms
         private readonly FavoritesView _favoritesView = new();
         private readonly BookDetail _bookDetail = new();
 
+        private readonly Label _offline = new()
+        {
+            Text = "Offline - showing saved titles",
+            Dock = DockStyle.Right,
+            Width = 210,
+            TextAlign = ContentAlignment.MiddleRight,
+            ForeColor = Color.FromArgb(251, 146, 60),
+            Font = new Font("Segoe UI", 9F, FontStyle.Italic),
+            Visible = false
+        };
+
         private FlowLayoutPanel _browseFlow = null!;
         private ShellTab _currentTab = ShellTab.Feed;
         private bool _browseLoaded = false;
@@ -29,6 +40,9 @@ namespace Hachimi.Forms
         public Home()
         {
             InitializeComponent();
+
+            KeyPreview = true;
+            KeyDown += Home_KeyDown;
 
             //Round the corners of controls
             RoundControl(text, 16);
@@ -42,9 +56,16 @@ namespace Hachimi.Forms
             RoundControl(btnBrowse, 32);
             RoundControl(panelSearch, 16);
 
+            panelTop.Controls.Add(_offline);
+            _offline.BringToFront();
+
             //Center the search text box within the panel
             panelSearch.Click += (s, e) => text.Focus();
             panelSearch.Resize += (s, e) => CenterSearchText();
+
+            // Highlight the search field while it holds focus.
+            text.Enter += (s, e) => SetSearchFocus(true);
+            text.Leave += (s, e) => SetSearchFocus(false);
 
             // The genre feed grows taller than the window: make sure the content
             // panel stops auto-shrinking and the flow panel scrolls its full extent.
@@ -53,17 +74,6 @@ namespace Hachimi.Forms
             flowSections.AutoScroll = true;
             flowSections.WrapContents = false;
             flowSections.AutoSize = false;
-
-            // Highlight the search field while it holds focus.
-            text.Enter += (s, e) => SetSearchFocus(true);
-            text.Leave += (s, e) => SetSearchFocus(false);
-
-            //Align the top bar elements
-            panelTop.Resize += (s, e) =>
-            {
-                CenterSearch();
-                AlignTopBar();
-            };
 
             SetupTabs();
             SetupShellViews();
@@ -77,6 +87,7 @@ namespace Hachimi.Forms
                 CenterSearch();
                 AlignTopBar();
                 await LoadFeedAsync();
+                _ = PrefetchWhenIdleAsync();
             };
 
             text.KeyDown += async (s, e) =>
@@ -87,6 +98,45 @@ namespace Hachimi.Forms
                     await RunSearchAsync();
                 }
             };
+
+            if (Theme.IsLight)
+                Theme.Apply(this);
+        }
+
+        // ---------- keyboard shortcuts ----------
+
+        private void Home_KeyDown(object? sender, KeyEventArgs e)
+        {
+            if (e.Control && e.KeyCode == Keys.F)
+            {
+                e.SuppressKeyPress = true;
+                text.Focus();
+                return;
+            }
+
+            if (e.Control)
+            {
+                var tab = e.KeyCode switch
+                {
+                    Keys.D1 => ShellTab.Feed,
+                    Keys.D2 => ShellTab.Browse,
+                    Keys.D3 => ShellTab.Collections,
+                    Keys.D4 => ShellTab.Bookmarks,
+                    Keys.D5 => ShellTab.Favorites,
+                    _ => (ShellTab?)null
+                };
+                if (tab != null)
+                {
+                    e.SuppressKeyPress = true;
+                    ShowTab(tab.Value);
+                    return;
+                }
+            }
+
+            if (e.KeyCode == Keys.Escape && _bookDetail.Visible)
+            {
+                ShowTab(_currentTab);
+            }
         }
 
         // ---------- shell construction ----------
@@ -189,7 +239,7 @@ namespace Hachimi.Forms
                     if (!_browseLoaded) _ = LoadBrowseGridAsync();
                     break;
                 case ShellTab.Collections:
-                    _collectionsView.Reload();
+                    _ = RefreshCollectionsAsync();
                     break;
                 case ShellTab.Bookmarks:
                     _bookmarksView.Reload();
@@ -260,6 +310,8 @@ namespace Hachimi.Forms
                 Margin = new Padding(0, 40, 0, 0)
             });
 
+            AddContinueReadingSection();
+
             var popular = await MangaDexService.GetPopularAsync(10);
             var latest = await MangaDexService.GetLatestAsync(10);
 
@@ -275,12 +327,98 @@ namespace Hachimi.Forms
                     AutoSize = true,
                     Margin = new Padding(0, 40, 0, 0)
                 });
+                UpdateOnlineIndicator();
                 return;
             }
 
             FeedUi.AddSection(flowSections, "Popular right now", popular, OpenDetail);
+
+            await AddTrendingSectionAsync();
             FeedUi.AddSection(flowSections, "Fresh additions", latest, OpenDetail);
             await FeedUi.AddGenreSectionsAsync(flowSections, popular.Concat(latest).ToList(), OpenDetail);
+            await AddBecauseYouLikedSectionAsync();
+
+            UpdateOnlineIndicator();
+        }
+
+        private void AddContinueReadingSection()
+        {
+            var resume = AppStore.RecentReadingIds(4)
+                .Select(id => AppStore.GetBook(id))
+                .Where(b => b != null)
+                .Cast<BookInfo>()
+                .ToList();
+
+            if (resume.Count > 0)
+                FeedUi.AddSection(flowSections, "Jump back in", resume, OpenDetail);
+        }
+
+        private async Task AddTrendingSectionAsync()
+        {
+            try
+            {
+                var pool = await MangaDexService.GetPopularAsync(20);
+                if (pool.Count == 0) return;
+
+                var ratings = await MangaDexService.GetRatingsAsync(pool.Select(b => b.MangaId));
+                if (ratings.Count == 0) return;
+
+                var trending = pool
+                    .OrderByDescending(b => ratings.TryGetValue(b.MangaId, out var score) ? score : 0)
+                    .Take(10)
+                    .ToList();
+
+                FeedUi.AddSection(flowSections, "Trending this week", trending, OpenDetail);
+            }
+            catch
+            {
+                // Trending is an optional ordering over the popular pool.
+            }
+        }
+
+        private async Task AddBecauseYouLikedSectionAsync()
+        {
+            try
+            {
+                string? seedId = AppStore.Data.FavoriteIds.LastOrDefault();
+                if (seedId == null) return;
+
+                var seed = AppStore.GetBook(seedId);
+                if (seed == null || seed.Genres.Count == 0) return;
+
+                var tagMap = await MangaDexService.GetGenresAsync();
+                string? genre = seed.Genres.FirstOrDefault(g =>
+                    tagMap.ContainsKey(g) &&
+                    !FeedUi.NonGenreTags.Contains(g, StringComparer.OrdinalIgnoreCase));
+                if (genre == null) return;
+
+                var candidates = await MangaDexService.GetByGenreAsync(tagMap[genre], 12);
+
+                var alreadySaved = AppStore.Data.FavoriteIds
+                    .Concat(AppStore.Data.BookmarkIds)
+                    .Concat(AppStore.Data.Collections.SelectMany(c => c.BookIds))
+                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+                var picks = candidates
+                    .Where(b => !alreadySaved.Contains(b.MangaId) && b.MangaId != seed.MangaId)
+                    .Take(6)
+                    .ToList();
+
+                if (picks.Count > 0)
+                    FeedUi.AddSection(flowSections, $"Because you liked {seed.Title}", picks, OpenDetail);
+            }
+            catch
+            {
+                // Recommendation row is best-effort.
+            }
+        }
+
+        private async Task RefreshCollectionsAsync()
+        {
+            foreach (var collection in AppStore.Collections.Where(c => c.IsSmart))
+                await SmartCollections.EnsureFreshAsync(collection);
+
+            _collectionsView.Reload();
         }
 
         private async Task LoadBrowseGridAsync()
@@ -290,6 +428,7 @@ namespace Hachimi.Forms
             _browseFlow.Controls.Clear();
             foreach (var book in popular)
                 _browseFlow.Controls.Add(FeedUi.CreateCard(book, OpenDetail));
+            UpdateOnlineIndicator();
         }
 
         private async Task RunSearchAsync()
@@ -326,11 +465,30 @@ namespace Hachimi.Forms
                 }
                 foreach (var book in results)
                     _browseFlow.Controls.Add(FeedUi.CreateCard(book, OpenDetail));
+                UpdateOnlineIndicator();
             }
             finally
             {
                 _searching = false;
             }
+        }
+
+        private async Task PrefetchWhenIdleAsync()
+        {
+            try
+            {
+                await Task.Delay(2500);
+                await MangaDexService.PrefetchCoversAsync();
+            }
+            catch
+            {
+                // Prefetch is opportunistic.
+            }
+        }
+
+        private void UpdateOnlineIndicator()
+        {
+            _offline.Visible = !MangaDexService.Online;
         }
 
         // ---------- collections ----------
@@ -339,7 +497,7 @@ namespace Hachimi.Forms
         {
             using var dialog = new CreateCollection();
             if (dialog.ShowDialog(this) == DialogResult.OK)
-                ShowTab(ShellTab.Collections);
+                _ = RefreshCollectionsAsync();
         }
 
         private void OpenAddBookPicker()
@@ -373,14 +531,12 @@ namespace Hachimi.Forms
             foreach (var collection in AppStore.Collections)
             {
                 var target = collection;
-                menu.Items.Add(collection.Name, null, (s, e) =>
+                menu.Items.Add(collection.Name + (collection.IsSmart ? "  (smart)" : ""), null, (s, e) =>
                 {
                     if (AppStore.AddBookToCollection(target.Id, book))
-                        MessageBox.Show($"Added \"{book.Title}\" to {target.Name}.", "Hachimi",
-                            MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        Toast.Show(this, $"Added \"{book.Title}\" to {target.Name}");
                     else
-                        MessageBox.Show($"\"{book.Title}\" is already in {target.Name}.", "Hachimi",
-                            MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        Toast.Show(this, $"\"{book.Title}\" is already in {target.Name}");
                 });
             }
 
@@ -412,12 +568,67 @@ namespace Hachimi.Forms
                 Enabled = false
             });
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add("Log out", null, (s, e) => Close());
+            menu.Items.Add(Theme.IsLight ? "Switch to dark theme" : "Switch to light theme", null, (s, e) =>
+            {
+                AppStore.ThemeLight = !AppStore.ThemeLight;
+                Theme.Apply(this);
+            });
+            menu.Items.Add("Export library...", null, (s, e) => ExportLibrary());
+            menu.Items.Add("Import library...", null, (s, e) => ImportLibrary());
+            menu.Items.Add(new ToolStripSeparator());
+            menu.Items.Add("Log out", null, (s, e) =>
+            {
+                AppStore.ClearSession();
+                Close();
+            });
 
             menu.Show(btnProfile, new Point(0, btnProfile.Height));
         }
 
-        // ---------- layout helpers (unchanged behaviour) ----------
+        private void ExportLibrary()
+        {
+            using var dialog = new SaveFileDialog
+            {
+                Title = "Export Hachimi library",
+                Filter = "Hachimi library (*.json)|*.json",
+                FileName = "hachimi-library.json"
+            };
+            if (dialog.ShowDialog(this) != DialogResult.OK) return;
+
+            try
+            {
+                AppStore.Export(dialog.FileName);
+                Toast.Show(this, "Library exported");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Export failed: " + ex.Message, "Hachimi",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private void ImportLibrary()
+        {
+            using var dialog = new OpenFileDialog
+            {
+                Title = "Import Hachimi library",
+                Filter = "Hachimi library (*.json)|*.json|All files (*.*)|*.*"
+            };
+            if (dialog.ShowDialog(this) != DialogResult.OK) return;
+
+            try
+            {
+                var counts = AppStore.Import(dialog.FileName);
+                Toast.Show(this, $"Imported {counts.collections} collections and {counts.books} titles");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Import failed: " + ex.Message, "Hachimi",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        // ---------- layout helpers ----------
 
         private void RoundControl(Control control, int radius)
         {

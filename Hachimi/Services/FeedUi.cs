@@ -20,6 +20,11 @@ namespace Hachimi.Services
             if (!string.IsNullOrEmpty(book.Status)) tip += "\r\n" + Capitalize(book.Status);
             CardTips.SetToolTip(card, tip);
 
+            // Reading-progress badge: shows where the user left this title.
+            var progress = AppStore.GetProgress(book.MangaId);
+            if (progress != null)
+                card.SetProgress(progress.ChapterLabel);
+
             card.CardClicked += (s, e) => open(book);
             LoadCoverAsync(card, book);
             return card;
@@ -102,7 +107,7 @@ namespace Hachimi.Services
         }
 
         // Tags that describe format, not content; they should not become sections.
-        private static readonly string[] NonGenreTags =
+        public static readonly string[] NonGenreTags =
         {
             "Web Comic", "Long Strip", "Full Color", "Official Colored", "Adaptation",
             "Award Winning", "User Created", "Anthology", "Oneshot", "4-Koma"

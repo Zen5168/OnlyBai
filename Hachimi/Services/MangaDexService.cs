@@ -6,8 +6,9 @@ namespace Hachimi.Services
     /// <summary>
     /// Thin client for the public MangaDex API (https://api.mangadex.org).
     /// No authentication is needed for the endpoints used here. Cover images are
-    /// served from https://uploads.mangadex.org/covers/{mangaId}/{fileName}.256.jpg
-    /// and cached on disk + memory so placeholders fill quickly on later runs.
+    /// served from uploads.mangadex.org and cached on disk + memory so placeholders
+    /// fill quickly on later runs. Requests pass a small gate with one retry so the
+    /// app stays polite to the API on flaky networks.
     /// </summary>
     public static class MangaDexService
     {
@@ -17,8 +18,14 @@ namespace Hachimi.Services
         private static readonly HttpClient Http = CreateClient();
         private static readonly Dictionary<string, byte[]> MemoryCache = new();
         private static readonly SemaphoreSlim DownloadGate = new(6);
+        private static readonly SemaphoreSlim ApiGate = new(2);
         private static readonly string CoverDir =
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Hachimi", "covers");
+
+        /// <summary>Updated as requests succeed or fail; drives the offline banner.</summary>
+        public static bool Online { get; private set; } = true;
+
+        private static readonly Dictionary<string, (string BaseUrl, string Hash, List<string> Files)> PageCache = new();
 
         private static HttpClient CreateClient()
         {
@@ -30,7 +37,8 @@ namespace Hachimi.Services
 
         // ---------- endpoints ----------
 
-        public static async Task<List<BookInfo>> SearchAsync(string query, int limit = 24)
+        public static async Task<List<BookInfo>> SearchAsync(
+            string query, int limit = 24, string? status = null, string? tagId = null)
         {
             string url = $"{ApiBase}/manga?title={Uri.EscapeDataString(query)}"
                 + "&order[relevance]=desc"
@@ -38,6 +46,12 @@ namespace Hachimi.Services
                 + "&includes[]=cover_art&includes[]=author"
                 + "&contentRating[]=safe&contentRating[]=suggestive"
                 + "&hasAvailableChapters=true";
+
+            if (!string.IsNullOrEmpty(status) && status != "Any")
+                url += $"&status[]={Uri.EscapeDataString(status.ToLowerInvariant())}";
+            if (!string.IsNullOrEmpty(tagId))
+                url += $"&includedTags[]={Uri.EscapeDataString(tagId)}&includedTagsMode=AND";
+
             return await FetchListAsync(url);
         }
 
@@ -67,14 +81,196 @@ namespace Hachimi.Services
             try
             {
                 using var doc = await GetJsonAsync(url);
-                var data = doc.RootElement.GetProperty("data");
-                var book = ParseManga(data);
-                return book;
+                return ParseManga(doc.RootElement.GetProperty("data"));
             }
             catch
             {
                 return null;
             }
+        }
+
+        /// <summary>Ratings/follow counts for a batch of manga, from /statistics/manga.</summary>
+        public static async Task<Dictionary<string, double>> GetRatingsAsync(IEnumerable<string> mangaIds)
+        {
+            var ratings = new Dictionary<string, double>();
+            string ids = string.Join("", mangaIds.Select(id => $"&manga[]={Uri.EscapeDataString(id)}"));
+            if (ids.Length == 0) return ratings;
+
+            try
+            {
+                using var doc = await GetJsonAsync($"{ApiBase}/statistics/manga?limit=100{ids}");
+                if (!doc.RootElement.TryGetProperty("statistics", out var stats)) return ratings;
+
+                foreach (var entry in stats.EnumerateObject())
+                {
+                    double score = 0;
+                    if (entry.Value.TryGetProperty("rating", out var rating) &&
+                        rating.TryGetProperty("average", out var avg) &&
+                        avg.ValueKind == JsonValueKind.Number)
+                    {
+                        score = avg.GetDouble();
+                    }
+                    ratings[entry.Name] = score;
+                }
+            }
+            catch
+            {
+                // Statistics are a nice-to-have ordering; ignore failures.
+            }
+            return ratings;
+        }
+
+        // ---------- chapters / reading ----------
+
+        /// <summary>Readable chapters (English, sorted ascending by chapter number).</summary>
+        public static async Task<List<ChapterInfo>> GetChaptersAsync(string mangaId)
+        {
+            var chapters = new List<ChapterInfo>();
+            string url = $"{ApiBase}/manga/{Uri.EscapeDataString(mangaId)}/feed"
+                + "?translatedLanguage[]=en"
+                + "&order[chapter]=asc&limit=500"
+                + "&contentRating[]=safe&contentRating[]=suggestive";
+
+            try
+            {
+                using var doc = await GetJsonAsync(url);
+                foreach (var node in doc.RootElement.GetProperty("data").EnumerateArray())
+                {
+                    string id = node.GetProperty("id").GetString() ?? "";
+                    if (!node.TryGetProperty("attributes", out var attrs)) continue;
+
+                    string number = attrs.TryGetProperty("chapter", out var ch) ? (ch.GetString() ?? "") : "";
+                    string title = attrs.TryGetProperty("title", out var t) ? (t.GetString() ?? "") : "";
+                    int pages = attrs.TryGetProperty("pages", out var p) && p.ValueKind == JsonValueKind.Number
+                        ? p.GetInt32()
+                        : 0;
+                    string external = attrs.TryGetProperty("externalUrl", out var ex) && ex.ValueKind == JsonValueKind.String
+                        ? (ex.GetString() ?? "")
+                        : "";
+
+                    // Skip placeholder chapters hosted outside MangaDex's reader.
+                    if (pages <= 0 || !string.IsNullOrEmpty(external)) continue;
+                    if (!double.TryParse(number, out double parsed)) parsed = double.MaxValue;
+
+                    string label = $"Ch. {number}";
+                    if (!string.IsNullOrEmpty(title)) label += " - " + title;
+
+                    chapters.Add(new ChapterInfo
+                    {
+                        ChapterId = id,
+                        Label = label,
+                        Number = parsed,
+                        Pages = pages
+                    });
+                }
+            }
+            catch
+            {
+                // Offline or removed feed: the reader shows whatever it managed to load.
+            }
+
+            return chapters.OrderBy(c => c.Number).ToList();
+        }
+
+        /// <summary>Page image URLs for one chapter, cached per session.</summary>
+        public static async Task<(string BaseUrl, string Hash, List<string> Files)> GetChapterPagesAsync(string chapterId)
+        {
+            if (PageCache.TryGetValue(chapterId, out var cached)) return cached;
+
+            var empty = ("", "", new List<string>());
+            try
+            {
+                using var doc = await GetJsonAsync($"{ApiBase}/at-home/server/{Uri.EscapeDataString(chapterId)}");
+                string baseUrl = doc.RootElement.TryGetProperty("baseUrl", out var b) ? (b.GetString() ?? "") : "";
+                if (!doc.RootElement.TryGetProperty("chapter", out var chapter)) return empty;
+
+                string hash = chapter.TryGetProperty("hash", out var h) ? (h.GetString() ?? "") : "";
+                var files = new List<string>();
+                if (chapter.TryGetProperty("data", out var data) && data.ValueKind == JsonValueKind.Array)
+                {
+                    foreach (var file in data.EnumerateArray())
+                    {
+                        var name = file.GetString();
+                        if (!string.IsNullOrEmpty(name)) files.Add(name!);
+                    }
+                }
+
+                var result = (baseUrl, hash, files);
+                PageCache[chapterId] = result;
+                return result;
+            }
+            catch
+            {
+                return empty;
+            }
+        }
+
+        public static async Task<Image?> GetPageImageAsync(string baseUrl, string hash, string file)
+        {
+            try
+            {
+                string url = $"{baseUrl}/data/{Uri.EscapeDataString(hash)}/{Uri.EscapeDataString(file)}";
+                byte[] bytes = await Http.GetByteArrayAsync(url);
+                var ms = new MemoryStream(bytes);
+                try { return new Bitmap(ms); }
+                catch { ms.Dispose(); return null; }
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        // ---------- genres ----------
+
+        private static Dictionary<string, string>? _tagMap;
+
+        /// <summary>Maps localized genre/tag names to their MangaDex tag UUIDs.</summary>
+        public static async Task<Dictionary<string, string>> GetGenresAsync()
+        {
+            if (_tagMap != null) return _tagMap;
+
+            var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            try
+            {
+                using var doc = await GetJsonAsync($"{ApiBase}/manga/tag");
+                foreach (var tag in doc.RootElement.EnumerateArray())
+                {
+                    string id = tag.TryGetProperty("id", out var idEl) ? (idEl.GetString() ?? "") : "";
+                    if (string.IsNullOrEmpty(id)) continue;
+                    if (tag.TryGetProperty("attributes", out var attrs) &&
+                        attrs.TryGetProperty("name", out var names))
+                    {
+                        foreach (var prop in names.EnumerateObject())
+                        {
+                            var label = prop.Value.GetString();
+                            if (!string.IsNullOrEmpty(label)) { map[label!] = id; break; }
+                        }
+                    }
+                }
+            }
+            catch
+            {
+                // Offline: callers fall back to grouping the books they already have.
+            }
+            _tagMap = map;
+            return map;
+        }
+
+        /// <summary>Most followed titles carrying a given genre tag.</summary>
+        public static async Task<List<BookInfo>> GetByGenreAsync(string tagId, int limit = 10)
+        {
+            if (string.IsNullOrEmpty(tagId))
+                return await GetPopularAsync(limit);
+
+            string url = $"{ApiBase}/manga?includedTags[]={Uri.EscapeDataString(tagId)}"
+                + "&includedTagsMode=AND"
+                + "&order[followedCount]=desc"
+                + $"&limit={limit}"
+                + "&includes[]=cover_art&includes[]=author"
+                + "&contentRating[]=safe&contentRating[]=suggestive"
+                + "&hasAvailableChapters=true";
+            return await FetchListAsync(url);
         }
 
         // ---------- covers ----------
@@ -119,7 +315,7 @@ namespace Hachimi.Services
             var ms = new MemoryStream(bytes);
             try
             {
-                return new Bitmap(ms); // Bitmap decodes fully, keeping ownership of nothing
+                return new Bitmap(ms);
             }
             catch
             {
@@ -128,58 +324,20 @@ namespace Hachimi.Services
             }
         }
 
-        // ---------- genres ----------
-
-        private static Dictionary<string, string>? _tagMap;
-
-        /// <summary>Maps localized genre/tag names to their MangaDex tag UUIDs.</summary>
-        public static async Task<Dictionary<string, string>> GetGenresAsync()
+        /// <summary>Warms the cover cache for stored snapshots; called once the UI is idle.</summary>
+        public static async Task PrefetchCoversAsync()
         {
-            if (_tagMap != null) return _tagMap;
-
-            var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            try
+            foreach (var book in AppStore.Data.BookCache.Values)
             {
-                using var doc = await GetJsonAsync($"{ApiBase}/manga/tag");
-                foreach (var tag in doc.RootElement.EnumerateArray())
-                {
-                    string id = tag.TryGetProperty("id", out var idEl) ? (idEl.GetString() ?? "") : "";
-                    if (string.IsNullOrEmpty(id)) continue;
-                    if (tag.TryGetProperty("attributes", out var attrs) &&
-                        attrs.TryGetProperty("name", out var names))
-                    {
-                        foreach (var prop in names.EnumerateObject())
-                        {
-                            var label = prop.Value.GetString();
-                            if (!string.IsNullOrEmpty(label)) { map[label!] = id; break; }
-                        }
-                    }
-                }
+                try { await GetCoverAsync(book); }
+                catch { /* prefetch is opportunistic */ }
             }
-            catch
-            {
-                // Offline: callers fall back to grouping the books they already have.
-            }
-            _tagMap = map;
-            return map;
         }
 
-        /// <summary>Most followed titles carrying a given genre tag.</summary>
-        public static async Task<List<BookInfo>> GetByGenreAsync(string tagId, int limit = 10)
+        // ---------- transport ----------
+
+        private static async Task<List<BookInfo>> FetchListAsync(string url)
         {
-            string url = $"{ApiBase}/manga?includedTags[]={Uri.EscapeDataString(tagId)}"
-                + "&includedTagsMode=AND"
-                + "&order[followedCount]=desc"
-                + $"&limit={limit}"
-                + "&includes[]=cover_art&includes[]=author"
-                + "&contentRating[]=safe&contentRating[]=suggestive"
-                + "&hasAvailableChapters=true";
-            return await FetchListAsync(url);
-        }
-
-        // ---------- parsing ----------
-
-        private static async Task<List<BookInfo>> FetchListAsync(string url)        {
             var result = new List<BookInfo>();
             try
             {
@@ -200,9 +358,41 @@ namespace Hachimi.Services
 
         private static async Task<JsonDocument> GetJsonAsync(string url)
         {
+            await ApiGate.WaitAsync();
+            try
+            {
+                Online = true;
+                try
+                {
+                    return await FetchDocumentAsync(url);
+                }
+                catch
+                {
+                    // One polite retry after a short pause before declaring trouble.
+                    await Task.Delay(800);
+                    var doc = await FetchDocumentAsync(url);
+                    Online = true;
+                    return doc;
+                }
+            }
+            catch
+            {
+                Online = false;
+                throw;
+            }
+            finally
+            {
+                ApiGate.Release();
+            }
+        }
+
+        private static async Task<JsonDocument> FetchDocumentAsync(string url)
+        {
             using var stream = await Http.GetStreamAsync(url);
             return await JsonDocument.ParseAsync(stream);
         }
+
+        // ---------- parsing ----------
 
         private static BookInfo ParseManga(JsonElement node)
         {

@@ -37,6 +37,10 @@ namespace Hachimi.Forms
             // Pressing Enter in either field submits the form.
             txtUsername.KeyDown += SubmitOnEnter;
             txtPassword.KeyDown += SubmitOnEnter;
+
+            // Remember-me toggle lives just below the switch link.
+            _remember.Location = new Point(46, linkSwitchMode.Top - 26);
+            panel1.Controls.Add(_remember);
         }
 
         private void SubmitOnEnter(object? sender, KeyEventArgs e)
@@ -68,6 +72,7 @@ namespace Hachimi.Forms
                 return;
             }
 
+            AppStore.SetSession(username, _remember.Checked);
             OpenMainShell();
         }
 
@@ -85,6 +90,15 @@ namespace Hachimi.Forms
             this.Hide();
             home.Show();
         }
+
+        private readonly CheckBox _remember = new()
+        {
+            Text = "Remember me on this device",
+            ForeColor = Color.FromArgb(148, 163, 184),
+            Font = new Font("Segoe UI", 9F),
+            AutoSize = true,
+            TabStop = false
+        };
 
         private void linkSwitchMode_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
