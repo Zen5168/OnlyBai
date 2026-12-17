@@ -77,7 +77,14 @@ namespace Hachimi.Forms
                 else if (e.KeyCode == Keys.Up) MoveChapter(-1);
                 else if (e.KeyCode == Keys.Down) MoveChapter(1);
                 else if (e.KeyCode == Keys.Escape) Close();
-                else if (e.KeyCode == Keys.R) _ = ShowPageAsync(force: true);
+                else if (e.KeyCode == Keys.R)
+                {
+                    // Retry reloads chapters when none loaded, otherwise just the page.
+                    if (_chapters.Count == 0)
+                        _ = OpenAsync(AppStore.GetProgress(_book.MangaId));
+                    else
+                        _ = ShowPageAsync(force: true);
+                }
             };
 
             Load += (s, e) => _ = OpenAsync(AppStore.GetProgress(_book.MangaId));
@@ -107,7 +114,10 @@ namespace Hachimi.Forms
             {
                 _position.Text = MangaDexService.Online
                     ? "No readable chapters are available for this title yet."
-                    : "Could not reach MangaDex - check your connection and reopen the reader.";
+                    : "MangaDex API is unreachable right now" +
+                      (string.IsNullOrEmpty(MangaDexService.LastBlockReason)
+                          ? " - check your connection, then press R to retry."
+                          : $" - {MangaDexService.LastBlockReason}. Press R to retry.");
                 return;
             }
 

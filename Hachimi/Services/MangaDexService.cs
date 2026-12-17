@@ -25,12 +25,19 @@ namespace Hachimi.Services
         /// <summary>Updated as requests succeed or fail; drives the offline banner.</summary>
         public static bool Online { get; private set; } = true;
 
+        /// <summary>Human-readable reason for the last transport failure.</summary>
+        public static string LastBlockReason { get; private set; } = "";
+
         private static readonly Dictionary<string, (string BaseUrl, string Hash, List<string> Files)> PageCache = new();
 
         private static HttpClient CreateClient()
         {
             var client = new HttpClient();
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("Hachimi/1.0 (Windows Forms manga library)");
+            // MangaDex fronts its API with bot checks that are friendlier to
+            // browser-like agents than bare SDK identifiers.
+            client.DefaultRequestHeaders.UserAgent.ParseAdd(
+                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Hachimi/1.0 (manga library)");
+            client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
             client.Timeout = TimeSpan.FromSeconds(20);
             return client;
         }
@@ -371,24 +378,39 @@ namespace Hachimi.Services
             await ApiGate.WaitAsync();
             try
             {
-                Online = true;
+                Exception lastFailure;
                 try
                 {
-                    return await FetchDocumentAsync(url);
-                }
-                catch
-                {
-                    // One polite retry after a short pause before declaring trouble.
-                    await Task.Delay(800);
                     var doc = await FetchDocumentAsync(url);
                     Online = true;
+                    LastBlockReason = "";
+                    // Small pacing between API calls keeps bursts from tripping
+                    // MangaDex's bot protection.
+                    await Task.Delay(150);
                     return doc;
                 }
-            }
-            catch
-            {
+                catch (Exception first)
+                {
+                    lastFailure = first;
+                }
+
+                // One polite retry after a short pause before declaring trouble.
+                try
+                {
+                    var doc = await FetchDocumentAsync(url);
+                    Online = true;
+                    LastBlockReason = "";
+                    await Task.Delay(150);
+                    return doc;
+                }
+                catch (Exception second)
+                {
+                    lastFailure = second;
+                }
+
                 Online = false;
-                throw;
+                LastBlockReason = lastFailure.Message;
+                throw lastFailure;
             }
             finally
             {
@@ -399,7 +421,21 @@ namespace Hachimi.Services
         private static async Task<JsonDocument> FetchDocumentAsync(string url)
         {
             using var stream = await Http.GetStreamAsync(url);
-            return await JsonDocument.ParseAsync(stream);
+            using var buffered = new MemoryStream();
+            await stream.CopyToAsync(buffered);
+            byte[] bytes = buffered.ToArray();
+
+            // MangaDex answers bot challenges with HTTP 200 + HTML. Detect that
+            // before JSON parsing so callers see an API-block, not empty data.
+            foreach (byte b in bytes)
+            {
+                if (b == (byte)' ' || b == (byte)'\t' || b == (byte)'\r' || b == (byte)'\n') continue;
+                if (b == (byte)'<')
+                    throw new InvalidOperationException("MangaDex returned a bot-verification page instead of API data");
+                break;
+            }
+
+            return JsonDocument.Parse(bytes);
         }
 
         // ---------- parsing ----------
