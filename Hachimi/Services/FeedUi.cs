@@ -159,5 +159,24 @@ namespace Hachimi.Services
                     AddSection(flow, genre, sectionBooks, open);
             }
         }
+
+        /// <summary>
+        /// Sorts entries so titles cluster under their primary genre, then by title.
+        /// Used by the bookmarks, favorites and collection entry grids.
+        /// </summary>
+        public static List<BookInfo> SortByGenre(IEnumerable<BookInfo> books)
+        {
+            static string PrimaryGenre(BookInfo book)
+            {
+                var meaningful = book.Genres.FirstOrDefault(
+                    g => !NonGenreTags.Contains(g, StringComparer.OrdinalIgnoreCase));
+                return meaningful ?? book.Genres.FirstOrDefault() ?? "\uFFFF";
+            }
+
+            return books
+                .OrderBy(PrimaryGenre, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(b => b.Title, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+        }
     }
 }
