@@ -5,7 +5,8 @@ namespace Hachimi.Forms
 {
     /// <summary>
     /// Code-built in-app reader: chapter navigation with page-by-page viewing,
-    /// keyboard controls, and reading progress persisted through AppStore.
+    /// keyboard controls, visible loading/error states, and reading progress
+    /// persisted through AppStore. Page images are cached by the service layer.
     /// </summary>
     public class ReaderForm : Form
     {
@@ -15,7 +16,9 @@ namespace Hachimi.Forms
         private (string BaseUrl, string Hash, List<string> Files) _pages = ("", "", new List<string>());
         private int _pageIndex;
         private bool _loading;
+        private int _loadTicket; // invalidates stale async renders
 
+        private readonly Panel _header = new();
         private readonly Label _title = new();
         private readonly Label _position = new();
         private readonly PictureBox _page = new();
@@ -33,27 +36,34 @@ namespace Hachimi.Forms
             BackColor = Color.FromArgb(8, 12, 24);
             KeyPreview = true;
 
-            _title.SetBounds(24, 12, 700, 30);
-            _title.Text = _book.Title;
-            _title.Font = new Font("Segoe UI Semibold", 14F, FontStyle.Bold);
-            _title.ForeColor = SystemColors.ControlLightLight;
-            Controls.Add(_title);
-
-            _position.SetBounds(24, 42, 700, 24);
-            _position.Font = new Font("Segoe UI", 10F);
-            _position.ForeColor = Color.FromArgb(147, 197, 253);
-            Controls.Add(_position);
-
+            // Header docked top; the page fills everything below it. Docking order
+            // (fill added first, top second) guarantees the header never gets covered.
             _page.Dock = DockStyle.Fill;
             _page.SizeMode = PictureBoxSizeMode.Zoom;
             _page.BackColor = Color.FromArgb(8, 12, 24);
             Controls.Add(_page);
-            _page.BringToFront();
 
-            StyleButton(_prevChapter, "< Prev chapter", (24, 80));
-            StyleButton(_prevPage, "< Page", (200, 80));
-            StyleButton(_nextPage, "Page >", (320, 80));
-            StyleButton(_nextChapter, "Next chapter >", (420, 80));
+            _header.Dock = DockStyle.Top;
+            _header.Height = 120;
+            _header.BackColor = Color.FromArgb(8, 12, 24);
+            Controls.Add(_header);
+
+            _title.Text = _book.Title;
+            _title.SetBounds(24, 10, 860, 30);
+            _title.Font = new Font("Segoe UI Semibold", 14F, FontStyle.Bold);
+            _title.ForeColor = SystemColors.ControlLightLight;
+            _header.Controls.Add(_title);
+
+            _position.Text = "Loading chapters...";
+            _position.SetBounds(24, 42, 860, 26);
+            _position.Font = new Font("Segoe UI", 10F);
+            _position.ForeColor = Color.FromArgb(147, 197, 253);
+            _header.Controls.Add(_position);
+
+            StyleButton(_prevChapter, "< Prev chapter", 24, 78);
+            StyleButton(_prevPage, "< Page", 200, 78);
+            StyleButton(_nextPage, "Page >", 320, 78);
+            StyleButton(_nextChapter, "Next chapter >", 420, 78);
 
             _prevChapter.Click += (s, e) => MoveChapter(-1);
             _nextChapter.Click += (s, e) => MoveChapter(1);
@@ -67,37 +77,41 @@ namespace Hachimi.Forms
                 else if (e.KeyCode == Keys.Up) MoveChapter(-1);
                 else if (e.KeyCode == Keys.Down) MoveChapter(1);
                 else if (e.KeyCode == Keys.Escape) Close();
+                else if (e.KeyCode == Keys.R) _ = ShowPageAsync(force: true);
             };
 
-            Load += async (s, e) => await OpenAsync(null);
+            Load += (s, e) => _ = OpenAsync(AppStore.GetProgress(_book.MangaId));
         }
 
-        private void StyleButton(Button button, string text, (int X, int Y) location)
+        private void StyleButton(Button button, string text, int x, int y)
         {
             button.Text = text;
-            button.SetBounds(location.X, location.Y, 160, 34);
+            button.SetBounds(x, y, 160, 34);
             button.BackColor = Color.FromArgb(18, 35, 63);
             button.FlatStyle = FlatStyle.Flat;
             button.FlatAppearance.BorderSize = 0;
             button.ForeColor = SystemColors.ControlLightLight;
             button.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
             button.UseVisualStyleBackColor = false;
-            Controls.Add(button);
-            button.BringToFront();
+            _header.Controls.Add(button);
         }
 
-        /// <summary>Loads chapters, optionally resuming stored progress.</summary>
+        /// <summary>Loads chapters and resumes stored progress when present.</summary>
         private async Task OpenAsync(ReadingProgressEntry? resume)
         {
             _position.Text = "Loading chapters...";
-            _chapters = await MangaDexService.GetChaptersAsync(_book.MangaId);
 
-            if (_chapters.Count == 0)
+            var chapters = await MangaDexService.GetChaptersAsync(_book.MangaId);
+
+            if (chapters.Count == 0)
             {
-                _position.Text = "No readable chapters are available for this title yet.";
+                _position.Text = MangaDexService.Online
+                    ? "No readable chapters are available for this title yet."
+                    : "Could not reach MangaDex - check your connection and reopen the reader.";
                 return;
             }
 
+            _chapters = chapters;
             _chapterIndex = 0;
             if (resume != null)
             {
@@ -106,28 +120,29 @@ namespace Hachimi.Forms
             }
 
             _pageIndex = resume != null && resume.Page > 0 ? resume.Page - 1 : 0;
-            await ShowPageAsync(persist: false);
+            await ShowPageAsync();
         }
 
-        /// <summary>Called by BookDetail to resume where the user stopped.</summary>
-        public Task OpenAsync()
-        {
-            return OpenAsync(AppStore.GetProgress(_book.MangaId));
-        }
-
-        private async Task ShowPageAsync(bool persist = true)
+        private async Task ShowPageAsync(bool force = false)
         {
             if (_loading || _chapterIndex >= _chapters.Count) return;
             _loading = true;
+            int ticket = ++_loadTicket;
 
             try
             {
                 var chapter = _chapters[_chapterIndex];
+                _title.Text = _book.Title;
+                _position.Text = $"{chapter.Label}    loading page {_pageIndex + 1}...";
+                _page.Image = null; // keep the area visibly "loading", not a stale page
+
                 _pages = await MangaDexService.GetChapterPagesAsync(chapter.ChapterId);
+
+                if (ticket != _loadTicket) return; // user navigated on meanwhile
 
                 if (_pages.Files.Count == 0)
                 {
-                    _position.Text = chapter.Label + " - pages unavailable right now.";
+                    _position.Text = $"{chapter.Label}    pages unavailable - slow connection or removed upload (press R to retry)";
                     return;
                 }
 
@@ -136,14 +151,21 @@ namespace Hachimi.Forms
                 var image = await MangaDexService.GetPageImageAsync(
                     _pages.BaseUrl, _pages.Hash, _pages.Files[_pageIndex]);
 
-                var previous = _page.Image;
-                _page.Image = image;
-                if (previous != null) previous.Dispose();
+                if (ticket != _loadTicket) return;
 
+                if (image == null)
+                {
+                    _position.Text = $"{chapter.Label}    page {_pageIndex + 1} of {_pages.Files.Count} did not load - press R to retry";
+                    return;
+                }
+
+                // Images are owned by the service cache: swap only, never dispose.
+                _page.Image = image;
                 _position.Text = $"{chapter.Label}    page {_pageIndex + 1} of {_pages.Files.Count}";
 
-                if (persist)
-                    AppStore.SaveProgress(_book.MangaId, chapter.ChapterId, chapter.Label, _pageIndex + 1);
+                AppStore.SaveProgress(_book.MangaId, chapter.ChapterId, chapter.Label, _pageIndex + 1);
+
+                _ = PrefetchNextPagesAsync();
             }
             finally
             {
@@ -151,9 +173,32 @@ namespace Hachimi.Forms
             }
         }
 
+        /// <summary>Warm the next couple of pages so navigation stays fluid on slow links.</summary>
+        private async Task PrefetchNextPagesAsync()
+        {
+            for (int ahead = 1; ahead <= 2; ahead++)
+            {
+                int index = _pageIndex + ahead;
+                if (index >= _pages.Files.Count) break;
+                try
+                {
+                    await MangaDexService.GetPageImageAsync(_pages.BaseUrl, _pages.Hash, _pages.Files[index]);
+                }
+                catch
+                {
+                    return; // prefetch is opportunistic
+                }
+            }
+        }
+
         private void MovePage(int delta)
         {
-            if (_pages.Files.Count == 0) return;
+            if (_pages.Files.Count == 0)
+            {
+                _ = ShowPageAsync(force: true);
+                return;
+            }
+
             int next = _pageIndex + delta;
             if (next < 0) { MoveChapter(-1); return; }
             if (next >= _pages.Files.Count) { MoveChapter(1); return; }

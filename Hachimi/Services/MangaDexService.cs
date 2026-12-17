@@ -207,19 +207,29 @@ namespace Hachimi.Services
 
         public static async Task<Image?> GetPageImageAsync(string baseUrl, string hash, string file)
         {
+            string key = hash + "/" + file;
+            if (PageImageCache.TryGetValue(key, out var cached)) return cached;
+
             try
             {
                 string url = $"{baseUrl}/data/{Uri.EscapeDataString(hash)}/{Uri.EscapeDataString(file)}";
                 byte[] bytes = await Http.GetByteArrayAsync(url);
                 var ms = new MemoryStream(bytes);
-                try { return new Bitmap(ms); }
-                catch { ms.Dispose(); return null; }
+                Image? image = null;
+                try { image = new Bitmap(ms); }
+                catch { ms.Dispose(); }
+
+                if (image != null) PageImageCache[key] = image;
+                return image;
             }
             catch
             {
                 return null;
             }
         }
+
+        // Page images are owned by this cache: viewers must never dispose them.
+        private static readonly Dictionary<string, Image> PageImageCache = new();
 
         // ---------- genres ----------
 

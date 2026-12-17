@@ -26,11 +26,20 @@ namespace Hachimi.Services
             [unchecked((int)0xFFA9A9A9)] = unchecked((int)0xFF475569), // DarkGray empty-state text
         };
 
-        private static readonly Dictionary<int, int> BackLightToDark = BackDarkToLight
-            .ToDictionary(kv => kv.Value, kv => kv.Key);
+        private static readonly Dictionary<int, int> BackLightToDark = BuildReverse(BackDarkToLight);
+        private static readonly Dictionary<int, int> ForeLightToDark = BuildReverse(ForeDarkToLight);
 
-        private static readonly Dictionary<int, int> ForeLightToDark = ForeDarkToLight
-            .ToDictionary(kv => kv.Value, kv => kv.Key);
+        // Reverse maps must tolerate several dark colors sharing one light target.
+        private static Dictionary<int, int> BuildReverse(Dictionary<int, int> forward)
+        {
+            var reverse = new Dictionary<int, int>();
+            foreach (var pair in forward)
+            {
+                if (!reverse.ContainsKey(pair.Value))
+                    reverse[pair.Value] = pair.Key;
+            }
+            return reverse;
+        }
 
         public static bool IsLight => AppStore.ThemeLight;
 
