@@ -41,20 +41,20 @@ namespace Hachimi.Services
             return await FetchListAsync(url);
         }
 
-        public static async Task<List<BookInfo>> GetPopularAsync(int limit = 12)
+        public static async Task<List<BookInfo>> GetPopularAsync(int limit = 12, int offset = 0)
         {
             string url = $"{ApiBase}/manga?order[followedCount]=desc"
-                + $"&limit={limit}"
+                + $"&limit={limit}&offset={offset}"
                 + "&includes[]=cover_art&includes[]=author"
                 + "&contentRating[]=safe&contentRating[]=suggestive"
                 + "&hasAvailableChapters=true";
             return await FetchListAsync(url);
         }
 
-        public static async Task<List<BookInfo>> GetLatestAsync(int limit = 12)
+        public static async Task<List<BookInfo>> GetLatestAsync(int limit = 12, int offset = 0)
         {
             string url = $"{ApiBase}/manga?order[createdAt]=desc"
-                + $"&limit={limit}"
+                + $"&limit={limit}&offset={offset}"
                 + "&includes[]=cover_art&includes[]=author"
                 + "&contentRating[]=safe&contentRating[]=suggestive"
                 + "&hasAvailableChapters=true";

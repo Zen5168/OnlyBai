@@ -46,6 +46,14 @@ namespace Hachimi.Forms
             panelSearch.Click += (s, e) => text.Focus();
             panelSearch.Resize += (s, e) => CenterSearchText();
 
+            // The genre feed grows taller than the window: make sure the content
+            // panel stops auto-shrinking and the flow panel scrolls its full extent.
+            panelContent.AutoSizeMode = AutoSizeMode.GrowOnly;
+            panelContent.AutoScroll = true;
+            flowSections.AutoScroll = true;
+            flowSections.WrapContents = false;
+            flowSections.AutoSize = false;
+
             // Highlight the search field while it holds focus.
             text.Enter += (s, e) => SetSearchFocus(true);
             text.Leave += (s, e) => SetSearchFocus(false);
