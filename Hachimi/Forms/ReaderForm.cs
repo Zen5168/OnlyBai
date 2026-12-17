@@ -152,7 +152,9 @@ namespace Hachimi.Forms
 
                 if (_pages.Files.Count == 0)
                 {
-                    _position.Text = $"{chapter.Label}    pages unavailable - slow connection or removed upload (press R to retry)";
+                    _position.Text = $"{chapter.Label}  —  " +
+                        "In-app page reading is not available via Kitsu. " +
+                        "Open the title on kitsu.io to read chapters online.";
                     return;
                 }
 
