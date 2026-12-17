@@ -89,6 +89,8 @@ namespace Hachimi.Forms
             {
                 CenterSearch();
                 AlignTopBar();
+                // Let WebView2 solve Cloudflare before the first feed requests.
+                await CloudflareSolver.EnsureClearedAsync();
                 await LoadFeedAsync();
                 _ = PrefetchWhenIdleAsync();
             };

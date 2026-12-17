@@ -145,6 +145,7 @@ namespace Hachimi.Forms
 
             Load += async (s, e) =>
             {
+                await CloudflareSolver.EnsureClearedAsync();
                 await LoadFeedAsync();
                 await PopulateGenreFilterAsync();
             };
