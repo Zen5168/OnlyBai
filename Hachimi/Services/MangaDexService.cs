@@ -87,7 +87,7 @@ namespace Hachimi.Services
             string url = $"{ApiBase}/manga/{Uri.EscapeDataString(mangaId)}?includes[]=cover_art&includes[]=author";
             try
             {
-                using var doc = await GetJsonAsync(url);
+                using var doc = await GetJsonAsync(url, core: false);
                 return ParseManga(doc.RootElement.GetProperty("data"));
             }
             catch
@@ -105,7 +105,7 @@ namespace Hachimi.Services
 
             try
             {
-                using var doc = await GetJsonAsync($"{ApiBase}/statistics/manga?limit=100{ids}");
+                using var doc = await GetJsonAsync($"{ApiBase}/statistics/manga?limit=100{ids}", core: false);
                 if (!doc.RootElement.TryGetProperty("statistics", out var stats)) return ratings;
 
                 foreach (var entry in stats.EnumerateObject())
@@ -140,7 +140,7 @@ namespace Hachimi.Services
 
             try
             {
-                using var doc = await GetJsonAsync(url);
+                using var doc = await GetJsonAsync(url, core: true);
                 foreach (var node in doc.RootElement.GetProperty("data").EnumerateArray())
                 {
                     string id = node.GetProperty("id").GetString() ?? "";
@@ -187,7 +187,7 @@ namespace Hachimi.Services
             var empty = ("", "", new List<string>());
             try
             {
-                using var doc = await GetJsonAsync($"{ApiBase}/at-home/server/{Uri.EscapeDataString(chapterId)}");
+                using var doc = await GetJsonAsync($"{ApiBase}/at-home/server/{Uri.EscapeDataString(chapterId)}", core: false);
                 string baseUrl = doc.RootElement.TryGetProperty("baseUrl", out var b) ? (b.GetString() ?? "") : "";
                 if (!doc.RootElement.TryGetProperty("chapter", out var chapter)) return empty;
 
@@ -250,7 +250,7 @@ namespace Hachimi.Services
             var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             try
             {
-                using var doc = await GetJsonAsync($"{ApiBase}/manga/tag");
+                using var doc = await GetJsonAsync($"{ApiBase}/manga/tag", core: false);
                 foreach (var tag in doc.RootElement.EnumerateArray())
                 {
                     string id = tag.TryGetProperty("id", out var idEl) ? (idEl.GetString() ?? "") : "";
@@ -287,10 +287,8 @@ namespace Hachimi.Services
                 + "&includes[]=cover_art&includes[]=author"
                 + "&contentRating[]=safe&contentRating[]=suggestive"
                 + "&hasAvailableChapters=true";
-            return await FetchListAsync(url);
+            return await FetchListAsync(url, core: false);
         }
-
-        // ---------- covers ----------
 
         public static async Task<Image?> GetCoverAsync(BookInfo book)
         {
@@ -351,14 +349,28 @@ namespace Hachimi.Services
             }
         }
 
+        /// <summary>Cheap core request used to refresh the online state on demand.</summary>
+        public static async Task<bool> ProbeAsync()
+        {
+            try
+            {
+                using var doc = await GetJsonAsync($"{ApiBase}/manga?limit=1", core: true);
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         // ---------- transport ----------
 
-        private static async Task<List<BookInfo>> FetchListAsync(string url)
+        private static async Task<List<BookInfo>> FetchListAsync(string url, bool core = true)
         {
             var result = new List<BookInfo>();
             try
             {
-                using var doc = await GetJsonAsync(url);
+                using var doc = await GetJsonAsync(url, core);
                 foreach (var node in doc.RootElement.GetProperty("data").EnumerateArray())
                 {
                     var book = ParseManga(node);
@@ -373,7 +385,7 @@ namespace Hachimi.Services
             return result;
         }
 
-        private static async Task<JsonDocument> GetJsonAsync(string url)
+        private static async Task<JsonDocument> GetJsonAsync(string url, bool core)
         {
             await ApiGate.WaitAsync();
             try
@@ -382,10 +394,7 @@ namespace Hachimi.Services
                 try
                 {
                     var doc = await FetchDocumentAsync(url);
-                    Online = true;
-                    LastBlockReason = "";
-                    // Small pacing between API calls keeps bursts from tripping
-                    // MangaDex's bot protection.
+                    if (core) { Online = true; LastBlockReason = ""; }
                     await Task.Delay(150);
                     return doc;
                 }
@@ -394,12 +403,10 @@ namespace Hachimi.Services
                     lastFailure = first;
                 }
 
-                // One polite retry after a short pause before declaring trouble.
                 try
                 {
                     var doc = await FetchDocumentAsync(url);
-                    Online = true;
-                    LastBlockReason = "";
+                    if (core) { Online = true; LastBlockReason = ""; }
                     await Task.Delay(150);
                     return doc;
                 }
@@ -408,7 +415,9 @@ namespace Hachimi.Services
                     lastFailure = second;
                 }
 
-                Online = false;
+                // Optional endpoints never drag the shared online state down;
+                // they only record why they failed.
+                if (core) Online = false;
                 LastBlockReason = lastFailure.Message;
                 throw lastFailure;
             }

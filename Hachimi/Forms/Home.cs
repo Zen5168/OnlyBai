@@ -21,6 +21,7 @@ namespace Hachimi.Forms
         private readonly FavoritesView _favoritesView = new();
         private readonly BookDetail _bookDetail = new();
 
+        private readonly ToolTip _offlineTip = new();
         private readonly Label _offline = new()
         {
             Text = "Offline - showing saved titles",
@@ -58,6 +59,8 @@ namespace Hachimi.Forms
 
             panelTop.Controls.Add(_offline);
             _offline.BringToFront();
+            _offline.Cursor = Cursors.Hand;
+            _offline.Click += (s, e) => _ = RecheckOnlineAsync();
 
             //Center the search text box within the panel
             panelSearch.Click += (s, e) => text.Focus();
@@ -489,6 +492,19 @@ namespace Hachimi.Forms
         private void UpdateOnlineIndicator()
         {
             _offline.Visible = !MangaDexService.Online;
+            string reason = string.IsNullOrEmpty(MangaDexService.LastBlockReason)
+                ? "Tap here to re-check the MangaDex connection"
+                : MangaDexService.LastBlockReason + " - tap here to re-check";
+            _offlineTip.SetToolTip(_offline, reason);
+        }
+
+        private async Task RecheckOnlineAsync()
+        {
+            _offline.Text = "Checking MangaDex...";
+            bool reachable = await MangaDexService.ProbeAsync();
+            _offline.Text = reachable ? "" : "Offline - showing saved titles";
+            _offline.Visible = !reachable;
+            if (reachable) _offlineTip.SetToolTip(_offline, "");
         }
 
         // ---------- collections ----------

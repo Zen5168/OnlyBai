@@ -12,6 +12,17 @@ namespace Hachimi.Forms
         private readonly ToolTip _tips = new();
         private Dictionary<string, string> _tagMap = new(StringComparer.OrdinalIgnoreCase);
 
+        private readonly Label _offline = new()
+        {
+            Text = "Offline - showing saved titles",
+            Dock = DockStyle.Right,
+            Width = 210,
+            TextAlign = ContentAlignment.MiddleRight,
+            ForeColor = Color.FromArgb(251, 146, 60),
+            Font = new Font("Segoe UI", 9F, FontStyle.Italic),
+            Visible = false
+        };
+
         private readonly ComboBox _statusFilter = new() { DropDownStyle = ComboBoxStyle.DropDownList };
         private readonly ComboBox _genreFilter = new() { DropDownStyle = ComboBoxStyle.DropDownList };
         private readonly Button _surprise = new()
@@ -98,6 +109,17 @@ namespace Hachimi.Forms
             _surprise.Click += async (s, e) => await SurpriseMeAsync();
             panelTop.Controls.Add(_surprise);
             _tips.SetToolTip(_surprise, "Open a random title");
+
+            panelTop.Controls.Add(_offline);
+            _offline.BringToFront();
+            _offline.Cursor = Cursors.Hand;
+            _offline.Click += async (s, e) =>
+            {
+                _offline.Text = "Checking MangaDex...";
+                bool reachable = await MangaDexService.ProbeAsync();
+                _offline.Text = reachable ? "" : "Offline - showing saved titles";
+                _offline.Visible = !reachable;
+            };
 
             // The search-icon button doubles as the refresh trigger for the whole feed.
             btnSearch.Enabled = true;
@@ -328,7 +350,11 @@ namespace Hachimi.Forms
 
         private void UpdateOnlineIndicator()
         {
-            // Browse relies on detail feedback; offline state shows through empty feeds.
+            _offline.Visible = !MangaDexService.Online;
+            string reason = string.IsNullOrEmpty(MangaDexService.LastBlockReason)
+                ? "Tap here to re-check the MangaDex connection"
+                : MangaDexService.LastBlockReason + " - tap here to re-check";
+            _tips.SetToolTip(_offline, reason);
         }
 
         private void OpenAddToCollectionMenu()
