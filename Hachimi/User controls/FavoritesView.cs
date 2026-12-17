@@ -80,7 +80,8 @@ namespace Hachimi.User_controls
             if (!string.IsNullOrEmpty(genre) && genre != "—" && genre != "All")
                 books = books.Where(b => b.Genres.Contains(genre));
 
-            foreach (var book in books)
+            var ordered = FeedUi.SortByGenre(books);
+            foreach (var book in ordered)
                 _grid.Controls.Add(FeedUi.CreateCard(book, b => OpenBookRequested?.Invoke(b)));
 
             _grid.ResumeLayout(true);
