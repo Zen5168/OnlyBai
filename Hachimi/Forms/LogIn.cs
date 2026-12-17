@@ -1,17 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Drawing.Drawing2D;
-using System.Text;
-using System.Windows.Forms;
+﻿using Hachimi.Services;
 
 namespace Hachimi.Forms
 {
     public partial class LogIn : Form
     {
         private bool _isSwitching = false;
+        private bool _openingShell = false;
         private readonly Size _targetSize;
 
         public Size TargetSize => _targetSize;
@@ -39,6 +33,57 @@ namespace Hachimi.Forms
                 CenterCard();
                 RoundControl(panel1, 8);
             };
+
+            // Pressing Enter in either field submits the form.
+            txtUsername.KeyDown += SubmitOnEnter;
+            txtPassword.KeyDown += SubmitOnEnter;
+        }
+
+        private void SubmitOnEnter(object? sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Enter)
+            {
+                e.SuppressKeyPress = true;
+                TryLogIn();
+            }
+        }
+
+        private void TryLogIn()
+        {
+            string username = txtUsername.Text.Trim();
+            string password = txtPassword.Text;
+
+            if (username.Length == 0 || password.Length == 0)
+            {
+                MessageBox.Show("Please enter your username and password.", "Hachimi",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            if (!AppStore.TryLogIn(username, password, out string error))
+            {
+                MessageBox.Show(error, "Log in failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtPassword.SelectAll();
+                txtPassword.Focus();
+                return;
+            }
+
+            OpenMainShell();
+        }
+
+        private void OpenMainShell()
+        {
+            if (_openingShell) return;
+            _openingShell = true;
+
+            var home = new Home();
+            home.FormClosed += (s, args) =>
+            {
+                if (!IsDisposed) Close();
+            };
+
+            this.Hide();
+            home.Show();
         }
 
         private void linkSwitchMode_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
@@ -65,7 +110,7 @@ namespace Hachimi.Forms
 
             signUpForm.FormClosed += (s, args) =>
             {
-                if (!this.IsDisposed)
+                if (!_openingShell && !this.IsDisposed)
                 {
                     this.Close();
                 }
@@ -149,7 +194,7 @@ namespace Hachimi.Forms
 
         private void buttonLogIn_Click(object sender, EventArgs e)
         {
-
+            TryLogIn();
         }
     }
 }

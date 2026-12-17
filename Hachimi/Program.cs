@@ -3,7 +3,7 @@ namespace Hachimi.Forms
     internal static class Program
     {
         /// <summary>
-        ///  The main entry point for the application.
+        ///  The main entry point of the application.
         /// </summary>
         [STAThread]
         static void Main()
@@ -11,7 +11,7 @@ namespace Hachimi.Forms
             // To customize application configuration such as set high DPI settings or default font,
             // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
-            Application.Run(new Forms.Browse());
+            Application.Run(new LogIn());
         }
     }
 }

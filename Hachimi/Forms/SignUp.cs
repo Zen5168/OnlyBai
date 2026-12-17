@@ -1,17 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Drawing.Drawing2D;
-using System.Text;
-using System.Windows.Forms;
+﻿using Hachimi.Services;
 
 namespace Hachimi.Forms
 {
     public partial class SignUp : Form
     {
         private bool _isSwitching = false;
+        private bool _openingShell = false;
         private readonly Size _targetSize;
 
         public Size TargetSize => _targetSize;
@@ -22,6 +16,7 @@ namespace Hachimi.Forms
 
             _targetSize = this.Size;
 
+            // The designer opens this form maximized; card forms look better centered.
             this.StartPosition = FormStartPosition.CenterScreen;
             this.WindowState = FormWindowState.Normal;
             this.FormBorderStyle = FormBorderStyle.FixedSingle;
@@ -40,6 +35,61 @@ namespace Hachimi.Forms
                 CenterCard();
                 RoundControl(panel1, 8);
             };
+
+            // Enter submits from any field.
+            txtUsername.KeyDown += SubmitOnEnter;
+            txtPassword.KeyDown += SubmitOnEnter;
+            textConfirmPassword.KeyDown += SubmitOnEnter;
+        }
+
+        private void SubmitOnEnter(object? sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Enter)
+            {
+                e.SuppressKeyPress = true;
+                TrySignUp();
+            }
+        }
+
+        private void TrySignUp()
+        {
+            string username = txtUsername.Text.Trim();
+            string password = txtPassword.Text;
+            string confirm = textConfirmPassword.Text;
+
+            if (password != confirm)
+            {
+                MessageBox.Show("The two passwords do not match.", "Hachimi",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                textConfirmPassword.Focus();
+                return;
+            }
+
+            if (!AppStore.TrySignUp(username, password, out string error))
+            {
+                MessageBox.Show(error, "Sign up failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtUsername.Focus();
+                return;
+            }
+
+            // Sign the new account in right away.
+            AppStore.TryLogIn(username, password, out _);
+            OpenMainShell();
+        }
+
+        private void OpenMainShell()
+        {
+            if (_openingShell) return;
+            _openingShell = true;
+
+            var home = new Home();
+            home.FormClosed += (s, args) =>
+            {
+                if (!IsDisposed) Close();
+            };
+
+            this.Hide();
+            home.Show();
         }
 
         private void linkSwitchMode_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
@@ -66,7 +116,7 @@ namespace Hachimi.Forms
 
             loginForm.FormClosed += (s, args) =>
             {
-                if (!this.IsDisposed)
+                if (!_openingShell && !this.IsDisposed)
                 {
                     this.Close();
                 }
@@ -156,6 +206,7 @@ namespace Hachimi.Forms
 
         private void button1_Click(object sender, EventArgs e)
         {
+            TrySignUp();
         }
 
         private void panel4_Paint(object sender, PaintEventArgs e)
