@@ -13,7 +13,8 @@ namespace Hachimi.Forms
             ApplicationConfiguration.Initialize();
 
             // Resume a remembered session when present; otherwise show the auth screen.
-            Application.Run(Hachimi.Services.AppStore.ResumeSession() ? new Home() : new LogIn());
+            Form first = Hachimi.Services.AppStore.ResumeSession() ? new Home() : new LogIn();
+            Application.Run(new Hachimi.Services.AppFlow(first));
         }
     }
 }

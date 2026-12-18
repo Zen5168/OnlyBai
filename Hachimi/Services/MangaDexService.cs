@@ -2,11 +2,7 @@ using Hachimi.Models;
 
 namespace Hachimi.Services
 {
-    /// <summary>
-    /// Facade that forwards all calls to KitsuService (kitsu.io API).
-    /// All existing callers throughout the app reference MangaDexService by name;
-    /// this alias means no call sites need touching.
-    /// </summary>
+
     public static class MangaDexService
     {
         public static bool Online => KitsuService.Online;
