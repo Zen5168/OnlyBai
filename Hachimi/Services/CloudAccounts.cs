@@ -3,23 +3,10 @@ using System.Text.Json;
 
 namespace Hachimi.Services
 {
-    /// <summary>
-    /// Cloud credential storage backed by a Supabase project's auth API.
-    /// Scope: accounts ONLY. Collections, favorites, bookmarks, snapshots and
-    /// reading progress stay in the local JSON store.
-    ///
-    /// Configuration comes from environment variables so nothing secret is
-    /// compiled into the exe:
-    ///   HACHIMI_SUPABASE_URL      project URL (falls back to the known default)
-    ///   HACHIMI_SUPABASE_ANON_KEY publishable anon key; without it this layer
-    ///                             disables itself and local auth is used.
-    /// </summary>
     public static class CloudAccounts
     {
         private const string DefaultUrlRaw = "https://wlugsbfjxxahvrqxtmsr.supabase.cohere";
 
-        // Publishable (anon) key: safe to embed in the client by design; the
-        // service-role key must never appear here.
         private const string DefaultPublishableKey = "sb_publishable_41XULOcUTlbhQ5sfWYPQpw_R_1Y-pGL";
 
         private static readonly HttpClient Http = MakeClient();
@@ -48,7 +35,6 @@ namespace Hachimi.Services
 
         private static bool ResolveEnabled()
         {
-            // Without an anon key every auth call would 401; run local-only instead.
             return !string.IsNullOrEmpty(AnonKey()) && !string.IsNullOrEmpty(Url);
         }
 
@@ -58,10 +44,8 @@ namespace Hachimi.Services
                 .Trim()
                 .TrimEnd('/');
 
-            // The pasted project reference carried a mistyped domain
-            // ("supabase.cohere"); Supabase projects always live on supabase.co.
             if (raw.EndsWith(".supabase.cohere", StringComparison.OrdinalIgnoreCase))
-                raw = raw[..^"here".Length]; // ".cohere" -> ".co"
+                raw = raw[..^"here".Length];
 
             if (!raw.StartsWith("http", StringComparison.OrdinalIgnoreCase))
                 raw = "https://" + raw;
@@ -69,8 +53,6 @@ namespace Hachimi.Services
             return raw;
         }
 
-        /// <summary>Supabase auth requires an email; usernames are mapped to a
-        /// stable deterministic address so the app keeps its username-only UI.</summary>
         private static string EmailFor(string username)
             => username.Trim().ToLowerInvariant().Replace(" ", "_") + "@hachimi.app";
 
@@ -89,11 +71,6 @@ namespace Hachimi.Services
             return request;
         }
 
-        /// <summary>
-        /// Creates the account in Supabase. Returns ("", token) on success;
-        /// ("taken", null) when the account already exists; ("offline", null)
-        /// when the project cannot be reached.
-        /// </summary>
         public static (string outcome, string? accessToken) SignUp(string username, string password)
         {
             if (!Enabled) return ("offline", null);
@@ -103,9 +80,6 @@ namespace Hachimi.Services
                 {
                     email = EmailFor(username),
                     password,
-                    // The project's auth trigger inserts into public.users, whose
-                    // NOT NULL username column is populated from this metadata;
-                    // sending the common key spellings keeps that trigger happy.
                     data = new
                     {
                         username = username.Trim(),
@@ -128,8 +102,6 @@ namespace Hachimi.Services
                 using var doc = JsonDocument.Parse(text);
                 if (doc.RootElement.TryGetProperty("access_token", out var token))
                     return ("", token.GetString());
-                // Email-confirmation projects return no token; credentials exist,
-                // so treat signup as done and let login fetch a session.
                 return ("", null);
             }
             catch
@@ -138,11 +110,6 @@ namespace Hachimi.Services
             }
         }
 
-        /// <summary>
-        /// Validates credentials against Supabase. Returns ("", token) on success,
-        /// ("bad", null) on wrong credentials/unknown account, ("offline", null)
-        /// when the project cannot be reached.
-        /// </summary>
         public static (string outcome, string? accessToken) LogIn(string username, string password)
         {
             if (!Enabled) return ("offline", null);
@@ -174,7 +141,6 @@ namespace Hachimi.Services
             }
         }
 
-        /// <summary>Quick reachability probe used by the offline banner logic.</summary>
         public static bool Probe()
         {
             if (!Enabled) return false;

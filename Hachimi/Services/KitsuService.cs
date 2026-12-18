@@ -3,12 +3,7 @@ using Hachimi.Models;
 
 namespace Hachimi.Services
 {
-    /// <summary>
-    /// Data layer backed by the Kitsu.io public API (https://kitsu.io/api/edge).
-    /// No bot protection, no authentication required. Returns the same BookInfo /
-    /// ChapterInfo model the rest of the app already uses.
-    /// Covers are served from media.kitsu.app and cached identically to before.
-    /// </summary>
+
     public static class KitsuService
     {
         private const string Base = "https://kitsu.io/api/edge";
@@ -32,7 +27,6 @@ namespace Hachimi.Services
             return c;
         }
 
-        // ── search ────────────────────────────────────────────────────────────
 
         public static Task<List<BookInfo>> SearchAsync(string query, int limit = 24,
             string? status = null, string? categorySlug = null)
@@ -78,9 +72,7 @@ namespace Hachimi.Services
             return FetchListAsync(url, core: false);
         }
 
-        // ── genres / tags ─────────────────────────────────────────────────────
 
-        /// <summary>Returns slug→title map of all Kitsu categories, cached after first call.</summary>
         private static Dictionary<string, string>? _allCategories;
         public static async Task<Dictionary<string, string>> GetGenresAsync()
         {
@@ -88,7 +80,7 @@ namespace Hachimi.Services
             var map = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             try
             {
-                // Kitsu paginates categories; fetch a generous first page.
+                // Kitsu paginates categories, fetch a generous first page.
                 using var doc = await GetAsync($"{Base}/categories?page[limit]=100&sort=title");
                 foreach (var item in doc.RootElement.GetProperty("data").EnumerateArray())
                 {
@@ -99,19 +91,15 @@ namespace Hachimi.Services
                     if (!string.IsNullOrEmpty(title)) map[title] = slug;
                 }
             }
-            catch { /* return empty on failure */ }
+            catch { }
             _allCategories = map;
             return map;
         }
 
-        // ── covers ────────────────────────────────────────────────────────────
 
         public static async Task<Image?> GetCoverAsync(BookInfo book)
         {
-            // Legacy snapshots (saved during the MangaDex era) carry a relative
-            // cover filename instead of a full URL. Repair them against Kitsu so
-            // stored entries keep rendering; ids stay untouched so references
-            // held by favorites/bookmarks/collections/progress remain valid.
+
             if (!IsHttpUrl(book.CoverFileName))
             {
                 await RepairSnapshotAsync(book);
@@ -135,8 +123,7 @@ namespace Hachimi.Services
                         _coverCache[key] = b;
                         return DecodeImage(b);
                     }
-                    // Poisoned cache entry (e.g. a bot-wall HTML page saved as
-                    // bytes during the blocked era): discard and re-download.
+
                     try { File.Delete(diskPath); } catch { }
                 }
                 catch { }
@@ -156,10 +143,6 @@ namespace Hachimi.Services
             finally { _dl.Release(); }
         }
 
-        /// <summary>
-        /// Real image bytes only: sane minimum length plus a known image-format
-        /// magic prefix (JPEG/PNG/GIF/BMP/WebP). HTML challenge bodies fail here.
-        /// </summary>
         private static bool LooksLikeImage(byte[] bytes)
         {
             if (bytes == null || bytes.Length < 512) return false;
@@ -182,11 +165,6 @@ namespace Hachimi.Services
             => !string.IsNullOrEmpty(value) &&
                value.StartsWith("http", StringComparison.OrdinalIgnoreCase);
 
-        /// <summary>
-        /// Re-matches a stored snapshot against the Kitsu catalog by title and copies
-        /// the fresh fields (cover URL, slug, genres, status, ...) back onto the
-        /// snapshot, which is then re-persisted. MangaId is deliberately preserved.
-        /// </summary>
         public static async Task RepairSnapshotAsync(BookInfo book)
         {
             try
@@ -219,7 +197,6 @@ namespace Hachimi.Services
             }
             catch
             {
-                // Repair is best-effort; the card simply stays without a cover.
             }
         }
 
@@ -231,7 +208,6 @@ namespace Hachimi.Services
             }
         }
 
-        // ── chapters ──────────────────────────────────────────────────────────
 
         public static async Task<List<ChapterInfo>> GetChaptersAsync(string kitsuId)
         {
@@ -263,7 +239,7 @@ namespace Hachimi.Services
                         ChapterId = id,
                         Label = label,
                         Number = num,
-                        Pages = 0 // Kitsu doesn't expose page images; handled in reader
+                        Pages = 0 // Kitsu doesn't expose page images
                     });
                 }
             }
@@ -271,7 +247,7 @@ namespace Hachimi.Services
             return chapters.OrderBy(c => c.Number).ToList();
         }
 
-        // Kitsu chapters have no page images; this method is a stub kept for
+        // Kitsu chapters have no page images, this method is a stub kept for
         // interface compatibility — the reader will show a note directing the user
         // to read on the Kitsu website.
         public static Task<(string, string, List<string>)> GetChapterPagesAsync(string chapterId)
@@ -300,7 +276,6 @@ namespace Hachimi.Services
         // No-op — Kitsu doesn't need cookie injection.
         public static void ApplyClearanceCookies(string c, string u) { }
 
-        /// <summary>Stable web URL for reading the title on Kitsu.</summary>
         public static string WebLink(BookInfo book)
         {
             return string.IsNullOrEmpty(book.UrlSlug)
@@ -308,7 +283,6 @@ namespace Hachimi.Services
                 : $"https://kitsu.io/manga/{book.UrlSlug}";
         }
 
-        // ── statistics (ratings) ──────────────────────────────────────────────
 
         public static async Task<Dictionary<string, double>> GetRatingsAsync(IEnumerable<string> ids)
         {
@@ -316,7 +290,6 @@ namespace Hachimi.Services
             return new Dictionary<string, double>();
         }
 
-        // ── internals ─────────────────────────────────────────────────────────
 
         private static async Task<List<BookInfo>> FetchListAsync(string url, bool core)
         {
@@ -399,10 +372,6 @@ namespace Hachimi.Services
             return book;
         }
 
-        /// <summary>
-        /// Fetches the category (genre) list for a manga from Kitsu and adds them to the
-        /// BookInfo. Results are cached so repeated card creation doesn't re-fetch.
-        /// </summary>
         private static async Task HydrateGenresAsync(BookInfo book, string kitsuId)
         {
             if (_genreCache.TryGetValue(kitsuId, out var cached))
@@ -427,7 +396,6 @@ namespace Hachimi.Services
             }
             catch
             {
-                // Genres are optional; leave the list empty rather than failing.
             }
         }
     }

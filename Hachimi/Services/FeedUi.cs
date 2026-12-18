@@ -3,13 +3,10 @@ using Hachimi.User_controls;
 
 namespace Hachimi.Services
 {
-    /// <summary>Shared helpers for building card feeds bound to MangaDex data.</summary>
     public static class FeedUi
     {
         private static readonly ToolTip CardTips = new();
 
-        /// <summary>Diagnostic trail for cover loads on stored-tab cards; written
-        /// under %AppData%\Hachimi\covertrace.log so real-app behavior is observable.</summary>
         private static void Trace(string line)
         {
             try
@@ -20,10 +17,9 @@ namespace Hachimi.Services
                 File.AppendAllText(path,
                     $"{DateTime.Now:HH:mm:ss.fff} {line}{Environment.NewLine}");
             }
-            catch { /* tracing must never break the UI */ }
+            catch { }
         }
 
-        /// <summary>Creates a card for the book and starts loading its cover asynchronously.</summary>
         public static MediaCard CreateCard(BookInfo book, Action<BookInfo> open)
         {
             var card = new MediaCard();
@@ -35,7 +31,6 @@ namespace Hachimi.Services
             if (!string.IsNullOrEmpty(book.Status)) tip += "\r\n" + Capitalize(book.Status);
             CardTips.SetToolTip(card, tip);
 
-            // Reading-progress badge: shows where the user left this title.
             var progress = AppStore.GetProgress(book.MangaId);
             if (progress != null)
                 card.SetProgress(progress.ChapterLabel);
@@ -74,9 +69,8 @@ namespace Hachimi.Services
                             return;
                         }
 
-                        // Assign even while the card is momentarily parentless:
-                        // a PictureBox keeps its Image once the card is attached,
-                        // so transient reload churn can no longer drop a cover.
+                        // Assign even while the card is momentarily parentless
+                        // a PictureBox keeps its Image once the card is attached, so transient reload churn can no longer drop a cover.
                         card.SetData(image, book.Title);
                         Trace($"assigned id={book.MangaId} parent={(card.Parent == null ? "orphan" : card.Parent.GetType().Name)}");
                     }
@@ -96,10 +90,8 @@ namespace Hachimi.Services
             }
         }
 
-        /// <summary>Per-view rebuild trace used by the stored tabs.</summary>
         public static void TraceView(string line) => Trace(line);
 
-        /// <summary>Appends a titled horizontal row of cards to a top-down feed panel.</summary>
         public static void AddSection(FlowLayoutPanel flow, string title, IReadOnlyList<BookInfo> books, Action<BookInfo> open)
         {
             if (books.Count == 0) return;
@@ -160,10 +152,6 @@ namespace Hachimi.Services
             "Award Winning", "User Created", "Anthology", "Oneshot", "4-Koma"
         };
 
-        /// <summary>
-        /// Appends one section per genre, sorted alphabetically. Sections are filled from the
-        /// books already loaded, topped up from MangaDex genre queries when possible.
-        /// </summary>
         public static async Task AddGenreSectionsAsync(FlowLayoutPanel flow, IReadOnlyList<BookInfo> pool, Action<BookInfo> open)
         {
             var books = pool.DistinctBy(b => b.MangaId).ToList();
@@ -198,7 +186,6 @@ namespace Hachimi.Services
                     }
                     catch
                     {
-                        // Genre top-up is optional.
                     }
                 }
 
@@ -212,10 +199,6 @@ namespace Hachimi.Services
             }
         }
 
-        /// <summary>
-        /// Sorts entries so titles cluster under their primary genre, then by title.
-        /// Used by the bookmarks, favorites and collection entry grids.
-        /// </summary>
         public static List<BookInfo> SortByGenre(IEnumerable<BookInfo> books)
         {
             static string PrimaryGenre(BookInfo book)

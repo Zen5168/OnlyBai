@@ -5,14 +5,6 @@ using Hachimi.Models;
 
 namespace Hachimi.Services
 {
-    /// <summary>
-    /// Persistence split across two layers:
-    ///   - data.json          accounts, remembered session and theme (machine-global)
-    ///   - library-<user>.json collections, favorites, bookmarks, book snapshots
-    ///                        and reading progress, scoped per account
-    /// The first account to log in on this machine inherits the legacy shared
-    /// library exactly once, tracked by a marker file; later accounts start empty.
-    /// </summary>
     public static class AppStore
     {
         private static readonly string Dir =
@@ -29,7 +21,6 @@ namespace Hachimi.Services
             LoadAccounts();
         }
 
-        // ---------- file plumbing ----------
 
         private static string LibraryFileFor(string username)
         {
@@ -88,11 +79,11 @@ namespace Hachimi.Services
             }
             catch
             {
-                // Persistence is best-effort; never crash the UI over a failed save.
+                // Never crash the UI over a failed save.
             }
         }
 
-        /// <summary>Loads (or initializes) the signed-in account's library file.</summary>
+        /// Loads or initializes the signed-in account's library file.
         private static void LoadLibraryFor(string username)
         {
             string path = LibraryFileFor(username);
@@ -124,13 +115,12 @@ namespace Hachimi.Services
                         library.ReadingProgress = legacy.ReadingProgress;
                     }
                 }
-                catch { /* inheritance is best-effort */ }
+                catch { }
 
                 try { Directory.CreateDirectory(Dir); File.WriteAllText(MigrationFlag, DateTime.UtcNow.ToString("o")); }
                 catch { }
             }
 
-            // Account-scoped fields keep coming from the global store.
             library.Users = Data.Users;
             library.LastUser = Data.LastUser;
             library.ThemeLight = Data.ThemeLight;
@@ -140,7 +130,6 @@ namespace Hachimi.Services
             Save();
         }
 
-        /// <summary>Swaps the active library after authentication resolved the user.</summary>
         public static void SwitchUser(string username)
         {
             LoadLibraryFor(username);
@@ -157,7 +146,7 @@ namespace Hachimi.Services
                         JsonSerializer.Serialize(Data, new JsonSerializerOptions { WriteIndented = true }));
                 }
             }
-            catch { /* best-effort */ }
+            catch { }
             PersistAccounts();
         }
 
@@ -168,8 +157,6 @@ namespace Hachimi.Services
                 LoadLibraryFor(CurrentUser.Username);
         }
 
-        // ---------- accounts / session (Supabase-backed, local fallback) ----------
-
         private static string Hash(string salt, string password)
         {
             byte[] bytes = SHA256.HashData(Encoding.UTF8.GetBytes(salt + ":" + password));
@@ -179,7 +166,6 @@ namespace Hachimi.Services
         private static UserAccount? LocalUser(string username)
             => Data.Users.FirstOrDefault(u => u.Username.Equals(username.Trim(), StringComparison.OrdinalIgnoreCase));
 
-        /// <summary>Creates or refreshes the offline mirror for a cloud account.</summary>
         private static void EnsureLocalMirror(string username, string password)
         {
             var existing = LocalUser(username);
@@ -440,7 +426,7 @@ namespace Hachimi.Services
             var imported = JsonSerializer.Deserialize<AppData>(File.ReadAllText(path)) ?? new AppData();
             Ensure(imported);
 
-            // Accounts are global; everything else merges into the active library.
+            // Accounts are global, everything else merges into the active library.
             foreach (var user in imported.Users)
             {
                 if (!Data.Users.Any(u => u.Username.Equals(user.Username, StringComparison.OrdinalIgnoreCase)))
