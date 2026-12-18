@@ -199,32 +199,35 @@ namespace Hachimi.Services
         public static bool TrySignUp(string username, string password, out string error)
         {
             error = "";
-            username = username.Trim();
+            string identity = username.Trim();
 
-            if (username.Length < 3) { error = "Username must be at least 3 characters."; return false; }
+            if (!CloudAccounts.LooksLikeEmail(identity))
+            { error = "Please sign up with an email address (your Gmail works)."; return false; }
             if (password.Length < 4) { error = "Password must be at least 4 characters."; return false; }
-            if (Data.Users.Any(u => u.Username.Equals(username, StringComparison.OrdinalIgnoreCase)))
-            { error = "That username is already taken."; return false; }
+            if (Data.Users.Any(u => u.Username.Equals(identity, StringComparison.OrdinalIgnoreCase)))
+            { error = "An account with that email already exists."; return false; }
 
             if (CloudAccounts.Enabled)
             {
-                var (outcome, _) = CloudAccounts.SignUp(username, password);
+                var (outcome, _) = CloudAccounts.SignUp(identity, password);
                 if (outcome == "taken")
-                { error = "That username is already taken."; return false; }
-                if (outcome != "" && outcome != "offline")
+                { error = "An account with that email already exists."; return false; }
+                // outcome == "exists": the email is already registered and the
+                // typed password validated — treat as success; the account logs in.
+                if (outcome != "" && outcome != "offline" && outcome != "exists")
                 { error = "Could not create the account right now."; return false; }
             }
 
             var salt = Guid.NewGuid().ToString("N");
             var account = new UserAccount
             {
-                Username = username,
+                Username = identity,
                 Salt = salt,
                 PasswordHash = Hash(salt, password)
             };
             Data.Users.Add(account);
             CurrentUser = account;
-            LoadLibraryFor(username);
+            LoadLibraryFor(identity);
             Save();
             return true;
         }
@@ -256,7 +259,7 @@ namespace Hachimi.Services
             }
 
             var user = LocalUser(username);
-            if (user == null) { error = "No account found with that username."; return false; }
+            if (user == null) { error = "No account found with that email."; return false; }
             if (user.PasswordHash != Hash(user.Salt, password)) { error = "Incorrect password."; return false; }
 
             CurrentUser = user;

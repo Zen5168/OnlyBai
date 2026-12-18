@@ -34,6 +34,9 @@ namespace Hachimi.Forms
                 RoundControl(panel1, 8);
             };
 
+            // Email/Gmail is the identity; legacy usernames still resolve locally.
+            txtUsername.PlaceholderText = "Email";
+
             // Pressing Enter in either field submits the form.
             txtUsername.KeyDown += SubmitOnEnter;
             txtPassword.KeyDown += SubmitOnEnter;
@@ -41,6 +44,15 @@ namespace Hachimi.Forms
             // Remember-me toggle lives just below the switch link.
             _remember.Location = new Point(46, linkSwitchMode.Top - 26);
             panel1.Controls.Add(_remember);
+
+            // Forgot-password entry sits beside the remember toggle.
+            _forgot.Location = new Point(240, linkSwitchMode.Top - 24);
+            panel1.Controls.Add(_forgot);
+            _forgot.LinkClicked += (s, e) =>
+            {
+                using var dialog = new ForgotPasswordDialog();
+                dialog.ShowDialog(this);
+            };
         }
 
         private void SubmitOnEnter(object? sender, KeyEventArgs e)
@@ -59,7 +71,7 @@ namespace Hachimi.Forms
 
             if (username.Length == 0 || password.Length == 0)
             {
-                MessageBox.Show("Please enter your username and password.", "Hachimi",
+                MessageBox.Show("Please enter your email and password.", "Hachimi",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
@@ -95,6 +107,17 @@ namespace Hachimi.Forms
         {
             Text = "Remember me on this device",
             ForeColor = Color.FromArgb(148, 163, 184),
+            Font = new Font("Segoe UI", 9F),
+            AutoSize = true,
+            TabStop = false
+        };
+
+        private readonly LinkLabel _forgot = new()
+        {
+            Text = "Forgot password?",
+            LinkColor = Color.FromArgb(59, 130, 246),
+            ActiveLinkColor = Color.FromArgb(147, 197, 253),
+            LinkBehavior = LinkBehavior.HoverUnderline,
             Font = new Font("Segoe UI", 9F),
             AutoSize = true,
             TabStop = false

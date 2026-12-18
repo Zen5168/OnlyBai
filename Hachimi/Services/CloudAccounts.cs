@@ -69,10 +69,27 @@ namespace Hachimi.Services
             return raw;
         }
 
-        /// <summary>Supabase auth requires an email; usernames are mapped to a
-        /// stable deterministic address so the app keeps its username-only UI.</summary>
-        private static string EmailFor(string username)
-            => username.Trim().ToLowerInvariant().Replace(" ", "_") + "@hachimi.app";
+        /// <summary>
+        /// Email/Gmail identity: the address itself is the account id. Legacy
+        /// usernames still validate against the local mirror fallback.
+        /// </summary>
+        private static string Identity(string identifier)
+            => identifier.Trim().ToLowerInvariant();
+
+        /// <summary>Friendly display name derived from an email address.</summary>
+        private static string LocalPart(string identifier)
+        {
+            string id = identifier.Trim();
+            int at = id.IndexOf('@');
+            return at > 0 ? id[..at] : id;
+        }
+
+        public static bool LooksLikeEmail(string identifier)
+        {
+            string id = identifier.Trim();
+            int at = id.IndexOf('@');
+            return at > 0 && id.LastIndexOf('.') > at + 1 && id.Length - id.LastIndexOf('.') >= 3;
+        }
 
         private static HttpRequestMessage Post(string path, string json)
         {
@@ -94,25 +111,25 @@ namespace Hachimi.Services
         /// ("taken", null) when the account already exists; ("offline", null)
         /// when the project cannot be reached.
         /// </summary>
-        public static (string outcome, string? accessToken) SignUp(string username, string password)
+        public static (string outcome, string? accessToken) SignUp(string identifier, string password)
         {
             if (!Enabled) return ("offline", null);
             try
             {
                 string body = JsonSerializer.Serialize(new
                 {
-                    email = EmailFor(username),
+                    email = Identity(identifier),
                     password,
                     // The project's auth trigger inserts into public.users, whose
                     // NOT NULL username column is populated from this metadata;
                     // sending the common key spellings keeps that trigger happy.
                     data = new
                     {
-                        username = username.Trim(),
-                        display = username.Trim(),
-                        display_name = username.Trim(),
-                        full_name = username.Trim(),
-                        name = username.Trim()
+                        username = LocalPart(identifier),
+                        display = LocalPart(identifier),
+                        display_name = LocalPart(identifier),
+                        full_name = LocalPart(identifier),
+                        name = LocalPart(identifier)
                     }
                 });
 
@@ -120,8 +137,16 @@ namespace Hachimi.Services
                 using var response = Http.Send(request);
                 string text = response.Content.ReadAsStringAsync().GetAwaiter().GetResult();
 
-                if ((int)response.StatusCode == 400 || (int)response.StatusCode == 422)
+                if ((int)response.StatusCode == 422 || (int)response.StatusCode == 400)
+                {
+                    // Already registered? Prove ownership with the typed password:
+                    // a successful grant both confirms existence and logs the user in.
+                    var existing = LogIn(identifier, password);
+                    if (existing.outcome == "")
+                        return ("exists", existing.accessToken);
+
                     return ("taken", null);
+                }
                 if (!response.IsSuccessStatusCode)
                     return ("offline", null);
 
@@ -143,14 +168,14 @@ namespace Hachimi.Services
         /// ("bad", null) on wrong credentials/unknown account, ("offline", null)
         /// when the project cannot be reached.
         /// </summary>
-        public static (string outcome, string? accessToken) LogIn(string username, string password)
+        public static (string outcome, string? accessToken) LogIn(string identifier, string password)
         {
             if (!Enabled) return ("offline", null);
             try
             {
                 string body = JsonSerializer.Serialize(new
                 {
-                    email = EmailFor(username),
+                    email = Identity(identifier),
                     password
                 });
 
@@ -188,6 +213,31 @@ namespace Hachimi.Services
             catch
             {
                 return false;
+            }
+        }
+
+        /// <summary>
+        /// Sends the password-reset email for an account. Supabase answers
+        /// identically whether or not the address is registered (enumeration
+        /// protection), so the UI must report the same neutral outcome.
+        /// </summary>
+        public static (string outcome, string? accessToken) RecoverPassword(string identifier)
+        {
+            if (!Enabled) return ("offline", null);
+            try
+            {
+                string body = JsonSerializer.Serialize(new { email = Identity(identifier) });
+                using var request = Post("/auth/v1/recover", body);
+                using var response = Http.Send(request);
+
+                if (response.IsSuccessStatusCode || (int)response.StatusCode == 400)
+                    return ("", null);
+
+                return ("offline", null);
+            }
+            catch
+            {
+                return ("offline", null);
             }
         }
     }
