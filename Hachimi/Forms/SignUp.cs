@@ -36,6 +36,9 @@ namespace Hachimi.Forms
                 RoundControl(panel1, 8);
             };
 
+            // Sign-up uses an email identity; legacy usernames still log in.
+            txtUsername.PlaceholderText = "Email";
+
             // Enter submits from any field.
             txtUsername.KeyDown += SubmitOnEnter;
             txtPassword.KeyDown += SubmitOnEnter;
@@ -56,6 +59,14 @@ namespace Hachimi.Forms
             string username = txtUsername.Text.Trim();
             string password = txtPassword.Text;
             string confirm = textConfirmPassword.Text;
+
+            if (!CloudAccounts.LooksLikeEmail(username))
+            {
+                MessageBox.Show("Please sign up with an email address (your Gmail works).", "Hachimi",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                txtUsername.Focus();
+                return;
+            }
 
             if (password != confirm)
             {

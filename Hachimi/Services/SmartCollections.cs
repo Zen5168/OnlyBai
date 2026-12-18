@@ -2,8 +2,13 @@ using Hachimi.Models;
 
 namespace Hachimi.Services
 {
+    /// <summary>Refreshes rule-based (smart) collections from the MangaDex catalog.</summary>
     public static class SmartCollections
     {
+        /// <summary>
+        /// Re-evaluates a smart collection's rule and replaces its entries with fresh
+        /// results. Manual collections are left untouched.
+        /// </summary>
         public static async Task EnsureFreshAsync(CollectionItem collection)
         {
             if (!collection.IsSmart) return;

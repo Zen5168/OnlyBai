@@ -5,6 +5,14 @@ using Hachimi.Models;
 
 namespace Hachimi.Services
 {
+    /// <summary>
+    /// Persistence split across two layers:
+    ///   - data.json          accounts, remembered session and theme (machine-global)
+    ///   - library-<user>.json collections, favorites, bookmarks, book snapshots
+    ///                        and reading progress, scoped per account
+    /// The first account to log in on this machine inherits the legacy shared
+    /// library exactly once, tracked by a marker file; later accounts start empty.
+    /// </summary>
     public static class AppStore
     {
         private static readonly string Dir =
@@ -21,6 +29,7 @@ namespace Hachimi.Services
             LoadAccounts();
         }
 
+        // ---------- file plumbing ----------
 
         private static string LibraryFileFor(string username)
         {
@@ -79,11 +88,11 @@ namespace Hachimi.Services
             }
             catch
             {
-                // Never crash the UI over a failed save.
+                // Persistence is best-effort; never crash the UI over a failed save.
             }
         }
 
-        /// Loads or initializes the signed-in account's library file.
+        /// <summary>Loads (or initializes) the signed-in account's library file.</summary>
         private static void LoadLibraryFor(string username)
         {
             string path = LibraryFileFor(username);
@@ -115,12 +124,13 @@ namespace Hachimi.Services
                         library.ReadingProgress = legacy.ReadingProgress;
                     }
                 }
-                catch { }
+                catch { /* inheritance is best-effort */ }
 
                 try { Directory.CreateDirectory(Dir); File.WriteAllText(MigrationFlag, DateTime.UtcNow.ToString("o")); }
                 catch { }
             }
 
+            // Account-scoped fields keep coming from the global store.
             library.Users = Data.Users;
             library.LastUser = Data.LastUser;
             library.ThemeLight = Data.ThemeLight;
@@ -130,6 +140,7 @@ namespace Hachimi.Services
             Save();
         }
 
+        /// <summary>Swaps the active library after authentication resolved the user.</summary>
         public static void SwitchUser(string username)
         {
             LoadLibraryFor(username);
@@ -146,7 +157,7 @@ namespace Hachimi.Services
                         JsonSerializer.Serialize(Data, new JsonSerializerOptions { WriteIndented = true }));
                 }
             }
-            catch { }
+            catch { /* best-effort */ }
             PersistAccounts();
         }
 
@@ -157,6 +168,8 @@ namespace Hachimi.Services
                 LoadLibraryFor(CurrentUser.Username);
         }
 
+        // ---------- accounts / session (Supabase-backed, local fallback) ----------
+
         private static string Hash(string salt, string password)
         {
             byte[] bytes = SHA256.HashData(Encoding.UTF8.GetBytes(salt + ":" + password));
@@ -166,6 +179,7 @@ namespace Hachimi.Services
         private static UserAccount? LocalUser(string username)
             => Data.Users.FirstOrDefault(u => u.Username.Equals(username.Trim(), StringComparison.OrdinalIgnoreCase));
 
+        /// <summary>Creates or refreshes the offline mirror for a cloud account.</summary>
         private static void EnsureLocalMirror(string username, string password)
         {
             var existing = LocalUser(username);
@@ -185,32 +199,35 @@ namespace Hachimi.Services
         public static bool TrySignUp(string username, string password, out string error)
         {
             error = "";
-            username = username.Trim();
+            string identity = username.Trim();
 
-            if (username.Length < 3) { error = "Username must be at least 3 characters."; return false; }
+            if (!CloudAccounts.LooksLikeEmail(identity))
+            { error = "Please sign up with an email address (your Gmail works)."; return false; }
             if (password.Length < 4) { error = "Password must be at least 4 characters."; return false; }
-            if (Data.Users.Any(u => u.Username.Equals(username, StringComparison.OrdinalIgnoreCase)))
-            { error = "That username is already taken."; return false; }
+            if (Data.Users.Any(u => u.Username.Equals(identity, StringComparison.OrdinalIgnoreCase)))
+            { error = "An account with that email already exists."; return false; }
 
             if (CloudAccounts.Enabled)
             {
-                var (outcome, _) = CloudAccounts.SignUp(username, password);
+                var (outcome, _) = CloudAccounts.SignUp(identity, password);
                 if (outcome == "taken")
-                { error = "That username is already taken."; return false; }
-                if (outcome != "" && outcome != "offline")
+                { error = "An account with that email already exists."; return false; }
+                // outcome == "exists": the email is already registered and the
+                // typed password validated — treat as success; the account logs in.
+                if (outcome != "" && outcome != "offline" && outcome != "exists")
                 { error = "Could not create the account right now."; return false; }
             }
 
             var salt = Guid.NewGuid().ToString("N");
             var account = new UserAccount
             {
-                Username = username,
+                Username = identity,
                 Salt = salt,
                 PasswordHash = Hash(salt, password)
             };
             Data.Users.Add(account);
             CurrentUser = account;
-            LoadLibraryFor(username);
+            LoadLibraryFor(identity);
             Save();
             return true;
         }
@@ -242,7 +259,7 @@ namespace Hachimi.Services
             }
 
             var user = LocalUser(username);
-            if (user == null) { error = "No account found with that username."; return false; }
+            if (user == null) { error = "No account found with that email."; return false; }
             if (user.PasswordHash != Hash(user.Salt, password)) { error = "Incorrect password."; return false; }
 
             CurrentUser = user;
@@ -426,7 +443,7 @@ namespace Hachimi.Services
             var imported = JsonSerializer.Deserialize<AppData>(File.ReadAllText(path)) ?? new AppData();
             Ensure(imported);
 
-            // Accounts are global, everything else merges into the active library.
+            // Accounts are global; everything else merges into the active library.
             foreach (var user in imported.Users)
             {
                 if (!Data.Users.Any(u => u.Username.Equals(user.Username, StringComparison.OrdinalIgnoreCase)))

@@ -1,6 +1,10 @@
 namespace Hachimi.Services
 {
-
+    /// <summary>
+    /// Recolors existing controls between the dark palette used by the designers and a
+    /// light equivalent. Colors are matched by ARGB value so SystemColors constants and
+    /// explicit Color.FromArgb values both translate.
+    /// </summary>
     public static class Theme
     {
         private static readonly Dictionary<int, int> BackDarkToLight = new()
@@ -39,6 +43,7 @@ namespace Hachimi.Services
 
         public static bool IsLight => AppStore.ThemeLight;
 
+        /// <summary>Applies the persisted theme to the control tree rooted at <paramref name="root"/>.</summary>
         public static void Apply(Control root)
         {
             if (root == null) return;
