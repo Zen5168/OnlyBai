@@ -597,7 +597,7 @@ namespace Hachimi.Forms
             menu.Items.Add("Log out", null, (s, e) =>
             {
                 AppStore.ClearSession();
-                Close();
+                AppFlow.LogOut(this);
             });
 
             menu.Show(btnProfile, new Point(0, btnProfile.Height));
